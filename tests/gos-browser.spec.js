@@ -89,7 +89,7 @@ test("exports and validates a backup before restoring", async ({ page }) => {
     mimeType: "application/json",
     buffer: Buffer.from(JSON.stringify(backup))
   });
-  await expect(restorePage.locator("#backupMessage")).toContainText("restored");
+  await expect(restorePage.locator("#backupMessage")).toContainText("restore completed");
   await restorePage.getByRole("button", { name: "My Mission" }).click();
   await expect(restorePage.locator("#missionName")).toHaveText("Backup mission");
   await restoreContext.close();
@@ -168,6 +168,8 @@ test("restores the last durable workspace when a local write fails", async ({ pa
     } else dialog.accept();
   });
   await page.getByRole("button", { name: "Start a mission" }).click();
+  await expect(page.locator("#missionName")).toHaveText("Storage failure preservation mission");
+  await expect(page.locator('[data-status]').first()).toBeVisible();
   await page.evaluate(() => {
     const originalPut = IDBObjectStore.prototype.put;
     IDBObjectStore.prototype.put = function (...args) {
@@ -240,6 +242,7 @@ test("degrades safely when browser storage is unavailable", async ({ browser }) 
 });
 
 test("does not overwrite an unreadable GOS-001B workspace during startup", async ({ page }) => {
+  await expect(page.locator("#saveStatus")).toContainText("Saved locally");
   await page.evaluate(() => new Promise((resolve, reject) => {
     const req = indexedDB.open("GenesisGOS001B", 1);
     req.onsuccess = () => {
@@ -275,6 +278,8 @@ test("restores the last durable workspace when a write transaction is interrupte
     } else dialog.accept();
   });
   await page.getByRole("button", { name: "Start a mission" }).click();
+  await expect(page.locator("#missionName")).toHaveText("Interrupted transaction mission");
+  await expect(page.locator('[data-status]').first()).toBeVisible();
   await page.evaluate(() => {
     const originalPut = IDBObjectStore.prototype.put;
     IDBObjectStore.prototype.put = function (...args) {
