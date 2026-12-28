@@ -5,12 +5,16 @@ on:
     paths:
       - "genesis-os/**"
       - "tests/gos-smoke.py"
+      - "tests/gos-browser.spec.js"
+      - "playwright.gos.config.js"
       - ".github/workflows/genesis-os-checks.yml"
   push:
     branches: [gos-001a/adaptive-lifecycle-foundation]
     paths:
       - "genesis-os/**"
       - "tests/gos-smoke.py"
+      - "tests/gos-browser.spec.js"
+      - "playwright.gos.config.js"
       - ".github/workflows/genesis-os-checks.yml"
 permissions:
   contents: read
@@ -25,5 +29,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Validate adaptive mission prototype
+      - name: Validate adaptive mission prototype structure
         run: python tests/gos-smoke.py
+      - name: Install browser test runner
+        run: |
+          npm init -y
+          npm install --no-save @playwright/test
+          npx playwright install --with-deps chromium
+      - name: Run adaptive lifecycle browser tests
+        run: npx playwright test --config=playwright.gos.config.js
