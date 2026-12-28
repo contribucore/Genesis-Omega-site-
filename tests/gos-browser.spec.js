@@ -189,6 +189,14 @@ test("restores the last durable workspace when a local write fails", async ({ pa
 });
 
 test("runs automated accessibility checks across primary views", async ({ page }) => {
+  let promptIndex = 0;
+  page.on("dialog", dialog => {
+    if (dialog.type() === "prompt") {
+      promptIndex += 1;
+      dialog.accept(promptIndex === 1 ? "Accessibility sample mission" : "A clear tested outcome");
+    } else dialog.accept();
+  });
+  await page.getByRole("button", { name: "Start a mission" }).click();
   const views = ["home", "projects", "inbox", "preferences", "recovery"];
   for (const view of views) {
     if (view !== "home") await page.getByRole("button", { name: view === "projects" ? "Projects" : view === "inbox" ? "Idea Inbox" : view === "preferences" ? "How I Work" : "Backup & Help" }).click();
