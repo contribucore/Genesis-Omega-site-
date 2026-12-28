@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071b20">
+<title>ContribuCore Executive Command Center — Prototype</title>
+<style>
+:root{color-scheme:dark;--bg:#071b20;--panel:#0d2930;--panel2:#12343b;--ink:#e9f5f3;--muted:#b5cbc7;--accent:#55d6c2;--line:#285057;--warn:#f0c674}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#071b20,#102c32);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+a{color:var(--accent)}button,input,select,textarea{font:inherit}button{cursor:pointer;background:var(--accent);color:#062126;border:0;border-radius:10px;padding:10px 14px;font-weight:700}button.secondary{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid white;outline-offset:3px}
+.wrap{max-width:1180px;margin:auto;padding:24px 18px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:16px}.brand{font-weight:850;letter-spacing:.08em;color:var(--accent)}.eyebrow{color:var(--accent);text-transform:uppercase;letter-spacing:.12em;font-size:.78rem;font-weight:800}
+h1{font-size:clamp(2rem,6vw,3.5rem);line-height:1.05;margin:.25em 0}h2{font-size:1.25rem;margin:0 0 12px}p{color:var(--muted)}.notice{margin:20px 0;background:#332b18;border:1px solid #806a37;color:#ffedc4;padding:14px;border-radius:12px}.notice strong{color:#fff2cf}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;margin:18px 0}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:17px;min-width:0}.span-3{grid-column:span 3}.span-4{grid-column:span 4}.span-5{grid-column:span 5}.span-7{grid-column:span 7}.span-8{grid-column:span 8}.span-12{grid-column:span 12}
+.stat{font-size:2rem;font-weight:850;color:var(--accent)}.muted{color:var(--muted)}.small{font-size:.88rem}.status{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:3px 9px;font-size:.78rem;color:var(--muted)}.status.local{color:#b6f4e7;border-color:#387d70}.status.pending{color:#ffe2a2;border-color:#806a37}
+form{display:grid;gap:10px}label{display:grid;gap:5px;color:var(--muted);font-size:.9rem}input,select,textarea{width:100%;background:#06191d;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:10px}textarea{min-height:84px;resize:vertical}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.list{display:grid;gap:9px}.item{background:#092127;border:1px solid var(--line);border-radius:10px;padding:11px}.item strong{display:block}.item small{color:var(--muted)}.item p{margin:5px 0 0}.empty{border:1px dashed var(--line);padding:16px;border-radius:10px;color:var(--muted)}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:14px}.foot{border-top:1px solid var(--line);margin-top:30px;padding-top:18px;color:var(--muted);font-size:.88rem}
+@media(max-width:800px){.span-3,.span-4,.span-5,.span-7,.span-8{grid-column:span 6}}@media(max-width:560px){.span-3,.span-4,.span-5,.span-7,.span-8,.span-12{grid-column:span 12}.columns{grid-template-columns:1fr}}
+</style>
+</head>
+<body><div class="wrap">
+<header class="top"><div><div class="brand">CONTRIBUCORE</div><div class="small muted">Executive Command Center · Genesis foundation</div></div><div class="actions"><a href="../index.html">Public project site</a><button class="secondary" id="exportBtn" type="button">Export backup</button><label class="small">Import backup <input id="importFile" type="file" accept="application/json"></label></div></header>
+<main>
+<section style="padding:34px 0 10px"><div class="eyebrow">Working prototype · Stage 1</div><h1>One command center.<br>Many connected systems.</h1><p>Capture priorities, track work, and map future platform connections from one place.</p></section>
+<div class="notice"><strong>Prototype safety notice:</strong> This is a public, browser-only demonstration. Records are saved only in this browser on this device. There is no login, server sync, AI connection, or platform integration yet. Do not enter passwords, API keys, customer details, financial account data, or confidential information. Export a backup before changing devices or clearing browser data.</div>
+<section class="grid" aria-label="Overview">
+<div class="card span-3"><div class="muted small">Projects</div><div class="stat" id="projectCount">0</div></div>
+<div class="card span-3"><div class="muted small">Open actions</div><div class="stat" id="taskCount">0</div></div>
+<div class="card span-3"><div class="muted small">Ideas captured</div><div class="stat" id="ideaCount">0</div></div>
+<div class="card span-3"><div class="muted small">Connected services</div><div class="stat" id="connectedCount">0</div></div>
+</section>
+<section class="grid">
+<div class="card span-5"><h2>Capture a project or priority</h2><form id="projectForm"><label>Project name<input id="projectName" maxlength="100" required placeholder="Example: ContribuCore website"></label><label>Department<select id="projectDept"><option>Executive</option><option>Business & Revenue</option><option>Marketing & Media</option><option>Technology / Genesis</option><option>Motion Pictures Studio</option><option>Academy & Opportunity</option><option>Operations</option></select></label><label>Next milestone<input id="projectMilestone" maxlength="160" placeholder="What is the next visible result?"></label><button type="submit">Add project</button></form></div>
+<div class="card span-7"><h2>Current project register</h2><div id="projectList" class="list"><div class="empty">No projects entered yet. Add your first project on the left.</div></div></div>
+<div class="card span-5"><h2>Capture an action</h2><form id="taskForm"><label>Action<input id="taskName" maxlength="160" required placeholder="Example: Verify website domain options"></label><label>Related project<select id="taskProject"><option value="">General / unassigned</option></select></label><label>Priority<select id="taskPriority"><option>High</option><option selected>Normal</option><option>Later</option></select></label><button type="submit">Add action</button></form></div>
+<div class="card span-7"><h2>Action queue</h2><div id="taskList" class="list"><div class="empty">No actions entered yet.</div></div></div>
+<div class="card span-5"><h2>Breakthrough & research capture</h2><form id="ideaForm"><label>Challenge or possibility<textarea id="ideaText" maxlength="1200" required placeholder="What limitation should we investigate?"></textarea></label><label>Evidence status<select id="ideaStatus"><option>YELLOW — Needs testing</option><option>GREEN — Demonstrated</option><option>BLUE — Independently verified</option><option>RED — Blocked</option></select></label><button type="submit">Save research idea</button></form></div>
+<div class="card span-7"><h2>Research register</h2><div id="ideaList" class="list"><div class="empty">No research items entered yet.</div></div></div>
+<div class="card span-12"><h2>Platform & AI connection map</h2><p class="small">These are planned integration points, not connected accounts. Each adapter must be authorized, tested, and independently removable.</p><div class="grid" id="connectorList">
+<div class="card span-3"><strong>Website / GitHub</strong><div class="status pending">Not connected to core</div><p class="small">Site content, deployment, version history.</p></div>
+<div class="card span-3"><strong>ChatGPT</strong><div class="status pending">No API bridge</div><p class="small">This chat remains separate until a secure backend is built.</p></div>
+<div class="card span-3"><strong>Other AI providers</strong><div class="status pending">Not connected</div><p class="small">Provider adapters, model selection, shared task format.</p></div>
+<div class="card span-3"><strong>Social / email / commerce</strong><div class="status pending">Not connected</div><p class="small">Official APIs and approved workflows only.</p></div>
+</div></div>
+<div class="card span-12"><h2>What happens next</h2><div class="columns"><div><strong>Stage 1 — This prototype</strong><p class="small">Local records, project/action tracking, research capture, and portable backup.</p></div><div><strong>Stage 2 — Private secure core</strong><p class="small">Private hosting, authentication, database, encrypted secrets, audit trail, and device sync.</p></div><div><strong>Stage 3 — AI bridge</strong><p class="small">A secure server-side connector so Genesis can route approved tasks to multiple AI providers. Never place provider keys in browser code.</p></div><div><strong>Stage 4 — Platform adapters</strong><p class="small">Connect the website and selected business channels one at a time, with permission and tests.</p></div></div></div>
+</section>
+</main>
+<footer class="foot">ContribuCore project prototype. No service is represented as live unless it is configured and tested. <span id="saveState">Local save ready.</span></footer>
+</div>
+<script>
+(function(){
+const KEY="cc_command_center_demo_v1";
+const blank=()=>({projects:[],tasks:[],ideas:[]});
+let data=blank();
+try{const saved=localStorage.getItem(KEY);if(saved){const parsed=JSON.parse(saved);if(parsed&&Array.isArray(parsed.projects)&&Array.isArray(parsed.tasks)&&Array.isArray(parsed.ideas))data=parsed;}}catch(e){}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data));$("saveState").textContent="Saved in this browser."; }catch(e){$("saveState").textContent="Local storage unavailable — export your records."; }};
+function render(){
+$("projectCount").textContent=data.projects.length;
+$("taskCount").textContent=data.tasks.filter(t=>!t.done).length;
+$("ideaCount").textContent=data.ideas.length;
+$("connectedCount").textContent="0";
+$("projectList").innerHTML=data.projects.length?data.projects.map(p=>'<div class="item"><strong>'+esc(p.name)+'</strong><small>'+esc(p.dept)+' · '+esc(p.date)+'</small><p>'+esc(p.milestone||"No milestone recorded.")+'</p></div>').join(""):'<div class="empty">No projects entered yet.</div>';
+$("taskProject").innerHTML='<option value="">General / unassigned</option>'+data.projects.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join("");
+$("taskList").innerHTML=data.tasks.length?data.tasks.map(t=>'<div class="item"><label style="display:flex;grid-template-columns:auto 1fr;align-items:center;gap:10px"><input type="checkbox" data-task="'+esc(t.id)+'" '+(t.done?'checked':'')+' style="width:auto"><span><strong style="'+(t.done?'text-decoration:line-through;opacity:.65':'')+'">'+esc(t.name)+'</strong><small>'+esc(t.priority)+' · '+esc(data.projects.find(p=>p.id===t.project)?.name||"General")+'</small></span></label></div>').join(""):'<div class="empty">No actions entered yet.</div>';
+$("ideaList").innerHTML=data.ideas.length?data.ideas.map(i=>'<div class="item"><strong>'+esc(i.text)+'</strong><small>'+esc(i.status)+' · '+esc(i.date)+'</small></div>').join(""):'<div class="empty">No research items entered yet.</div>';
+document.querySelectorAll("[data-task]").forEach(el=>el.addEventListener("change",()=>{const t=data.tasks.find(x=>x.id===el.dataset.task);if(t){t.done=el.checked;save();render();}}));
+}
+const uid=()=>Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8);
+$("projectForm").addEventListener("submit",e=>{e.preventDefault();data.projects.push({id:uid(),name:$("projectName").value.trim(),dept:$("projectDept").value,milestone:$("projectMilestone").value.trim(),date:new Date().toLocaleDateString()});e.target.reset();save();render();});
+$("taskForm").addEventListener("submit",e=>{e.preventDefault();data.tasks.push({id:uid(),name:$("taskName").value.trim(),project:$("taskProject").value,priority:$("taskPriority").value,done:false});e.target.reset();save();render();});
+$("ideaForm").addEventListener("submit",e=>{e.preventDefault();data.ideas.push({id:uid(),text:$("ideaText").value.trim(),status:$("ideaStatus").value,date:new Date().toLocaleDateString()});e.target.reset();save();render();});
+$("exportBtn").addEventListener("click",()=>{const blob=new Blob([JSON.stringify({format:"ContribuCore Command Center backup",version:1,exportedAt:new Date().toISOString(),data},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="contribucore-command-center-backup.json";a.click();URL.revokeObjectURL(url);});
+$("importFile").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{const parsed=JSON.parse(await file.text());const incoming=parsed.data||parsed;if(!Array.isArray(incoming.projects)||!Array.isArray(incoming.tasks)||!Array.isArray(incoming.ideas))throw new Error("Invalid backup");data={projects:[...data.projects,...incoming.projects],tasks:[...data.tasks,...incoming.tasks],ideas:[...data.ideas,...incoming.ideas]};save();render();$("saveState").textContent="Backup imported and merged. Existing records were retained.";}catch(err){alert("Could not import this backup. Existing records were not changed.");}e.target.value="";});
+render();
+})();
+</script>
+</body></html>
