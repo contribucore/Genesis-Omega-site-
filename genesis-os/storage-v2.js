@@ -94,9 +94,8 @@
   }
   async function open() {
     const db = await openDatabase();
-    let legacy;
-    try { legacy = await readLegacyWorkspace(); }
-    catch (error) { db.close(); throw error; }
+    try {
+    const legacy = await readLegacyWorkspace();
     const legacyDigest = legacy === null ? null : await digest(legacy);
     const tx = db.transaction(["meta", "records", "revisions", "journal", "snapshots"], "readwrite");
     const metaStore = tx.objectStore("meta");
@@ -142,6 +141,10 @@
     await transactionDone(tx);
     const meta = await requestValue(db.transaction("meta", "readonly").objectStore("meta").get("workspace"));
     return createRepository(db, meta);
+    } catch (error) {
+      db.close();
+      throw error;
+    }
   }
   function createRepository(db, meta) {
     let closed = false;
