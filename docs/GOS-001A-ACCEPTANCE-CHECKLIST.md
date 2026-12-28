@@ -7,7 +7,8 @@ Status is evidence-based. A checkbox is not complete merely because a feature ex
 - [x] Structural HTML/manifest/service-worker checks are defined in `tests/gos-smoke.py`.
 - [x] Playwright lifecycle, preference, idea inbox, backup/restore, and offline app-shell tests are defined.
 - [x] Rejected malformed, oversized, and invalid-preference imports are covered, with active-work preservation assertions.
-- [x] A synthetic IndexedDB write failure test checks restoration of the last durable workspace and survival after reload.
+- [x] Synthetic quota/write-failure and interrupted-transaction tests check restoration of the last durable workspace and survival after reload.
+- [x] Startup tests cover unavailable browser storage and an unreadable saved workspace without overwriting the unreadable record.
 - [x] Automated axe-core accessibility scans are defined for the populated Home, Projects, Idea Inbox, Preferences, and Backup views.
 - [x] A 320px viewport horizontal-overflow check is defined for primary views.
 - [x] Keyboard focus checks cover the skip link and first primary navigation control.
