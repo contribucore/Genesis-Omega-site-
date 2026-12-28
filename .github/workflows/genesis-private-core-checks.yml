@@ -1,0 +1,31 @@
+name: Genesis private core checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "supabase/functions/genesis-chat/**"
+      - "supabase/migrations/**"
+      - "supabase/config.toml"
+      - ".github/workflows/genesis-private-core-checks.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: genesis-private-core-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  edge-function-typecheck:
+    name: Edge Function type check (no deployment)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out review branch
+        uses: actions/checkout@v4
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check Genesis chat function
+        run: deno check supabase/functions/genesis-chat/index.ts
