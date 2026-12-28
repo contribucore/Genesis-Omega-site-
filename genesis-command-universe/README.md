@@ -33,3 +33,6 @@ Power through cooperation. Strength through independence. Protection through acc
 - Accessibility, privacy, security, auditability, and recovery are baseline requirements.
 - Evidence and uncertainty are visible; forecasts never masquerade as facts.
 - Preserve originals and revisions; no destructive replacement without approval.
+
+## Investigation
+See [the engineering investigation and readiness report](../docs/GENESIS-COMMAND-UNIVERSE-INVESTIGATION.md) for verified repository findings, blockers, risks, and acceptance gates.
