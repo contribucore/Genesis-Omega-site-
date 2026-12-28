@@ -140,6 +140,8 @@
     }
     await transactionDone(tx);
     const meta = await requestValue(db.transaction("meta", "readonly").objectStore("meta").get("workspace"));
+    const workspace = await requestValue(db.transaction("records", "readonly").objectStore("records").get("workspace:main"));
+    if (!workspace) throw new Error("Workspace record is missing; recovery is required. No automatic reset was performed.");
     return createRepository(db, meta);
     } catch (error) {
       db.close();
