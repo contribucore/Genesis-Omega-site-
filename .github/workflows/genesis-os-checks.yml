@@ -1,0 +1,29 @@
+name: Genesis Operating System checks
+on:
+  pull_request:
+    branches: [genesis-command-universe-foundation]
+    paths:
+      - "genesis-os/**"
+      - "tests/gos-smoke.py"
+      - ".github/workflows/genesis-os-checks.yml"
+  push:
+    branches: [gos-001a/adaptive-lifecycle-foundation]
+    paths:
+      - "genesis-os/**"
+      - "tests/gos-smoke.py"
+      - ".github/workflows/genesis-os-checks.yml"
+permissions:
+  contents: read
+jobs:
+  gos-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate adaptive mission prototype
+        run: python tests/gos-smoke.py
