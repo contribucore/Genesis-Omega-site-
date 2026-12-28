@@ -212,6 +212,13 @@
     const meta = await requestValue(db.transaction("meta", "readonly").objectStore("meta").get("workspace"));
     const workspace = await requestValue(db.transaction("records", "readonly").objectStore("records").get("workspace:main"));
     if (!workspace) throw new Error("Workspace record is missing; recovery is required. No automatic reset was performed.");
+    if (meta.migratedFrom === "gos001a.v1") {
+      const sourceSnapshot = await requestValue(db.transaction("snapshots", "readonly").objectStore("snapshots").get("legacy-" + meta.workspaceId));
+      if (!sourceSnapshot || sourceSnapshot.integrity?.algorithm !== "SHA-256" ||
+          await digest(sourceSnapshot.payload) !== sourceSnapshot.integrity.digest) {
+        throw new Error("The preserved GOS-001A migration source snapshot failed verification. Recovery is required.");
+      }
+    }
     return createRepository(db, meta);
     } catch (error) {
       db.close();
