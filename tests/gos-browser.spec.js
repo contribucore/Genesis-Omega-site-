@@ -290,7 +290,7 @@ test("restores the last durable workspace when a write transaction is interrupte
     window.__abortNextWorkspaceWrite = true;
   });
   await page.locator('[data-status]').first().selectOption("doing");
-  await expect(page.locator("#saveStatus")).toContainText("previous saved workspace restored");
+  await expect(page.locator("#saveStatus")).toContainText("prior durable revision retained");
   await expect(page.locator('[data-status]').first()).toHaveValue("ready");
   await page.reload();
   await expect(page.locator("#missionName")).toHaveText("Interrupted transaction mission");
