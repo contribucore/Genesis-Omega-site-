@@ -17,6 +17,32 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
   status, headers: { ...corsHeaders, "Content-Type": "application/json" },
 });
 
+async function readBodyLimited(req: Request): Promise<string | null> {
+  const declaredLength = Number(req.headers.get("Content-Length") ?? "0");
+  if (Number.isFinite(declaredLength) && declaredLength > MAX_BODY_BYTES) return null;
+  const reader = req.body?.getReader();
+  if (!reader) return "";
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > MAX_BODY_BYTES) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(bytes);
+}
+
 Deno.serve(async (req) => {
   if (!allowedOrigin || !/^https:\/\//.test(allowedOrigin)) {
     return json({ error: "The server origin has not been configured." }, 503);
@@ -43,8 +69,8 @@ Deno.serve(async (req) => {
     const { data: { user }, error: authError } = await userClient.auth.getUser();
     if (authError || !user) return json({ error: "Your session is invalid. Please sign in again." }, 401);
 
-    const rawBody = await req.text();
-    if (new TextEncoder().encode(rawBody).length > MAX_BODY_BYTES) return json({ error: "Request is too large." }, 413);
+    const rawBody = await readBodyLimited(req);
+    if (rawBody === null) return json({ error: "Request is too large." }, 413);
     let payload: { conversationId?: string; message?: string };
     try { payload = JSON.parse(rawBody); } catch { return json({ error: "Request body must be valid JSON." }, 400); }
     if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
