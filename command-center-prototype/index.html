@@ -68,8 +68,8 @@ function validateData(v){
  for(const i of v.ideas){if(!validText(i.text,1200)||!STATUSES.includes(i.status)||!validText(i.date,80))throw new Error("A research record has invalid fields.");}
  return {projects:v.projects,tasks:v.tasks,ideas:v.ideas};
 }
-let data=blank(),loadWarning="";
-try{const saved=localStorage.getItem(KEY);if(saved){const parsed=JSON.parse(saved);data=validateData(parsed);}}catch(e){loadWarning="Saved browser data did not pass validation. It has not been overwritten. Export/recovery may be needed before continuing.";}
+let data=blank(),loadWarning="",rawSaved=null;
+try{rawSaved=localStorage.getItem(KEY);if(rawSaved){const parsed=JSON.parse(rawSaved);data=validateData(parsed);}}catch(e){if(rawSaved){try{localStorage.setItem(KEY+"_recovery_"+Date.now(),rawSaved);loadWarning="Saved data failed validation. A raw recovery copy was preserved in this browser; do not clear browser storage."; }catch(copyError){loadWarning="Saved data failed validation and could not be copied. Do not clear browser storage; seek recovery before adding records.";}}else{loadWarning="Browser storage could not be read. Do not rely on local saving until this is resolved.";}}
 
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data));$("saveState").textContent="Saved in this browser.";}catch(e){$("saveState").textContent="Local storage unavailable or full — export your records before continuing.";}};
