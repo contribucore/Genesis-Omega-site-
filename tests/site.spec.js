@@ -87,6 +87,23 @@ test("Command Center creates, persists, exports and safely rejects invalid impor
 });
 
 
+
+test("Genesis Experience preserves unreadable saved data instead of overwriting it", async ({ page }) => {
+  const damaged = "{not valid saved JSON";
+  await page.addInitScript(value => localStorage.setItem("genesisOmegaExperience_v1", value), damaged);
+  await page.goto(new URL("experience.html", BASE).toString());
+  await expect(page.locator("#missionMessage")).toContainText("paused saving");
+  await page.getByRole("button", { name: "Load a sample mission" }).click();
+  const stored = await page.evaluate(() => localStorage.getItem("genesisOmegaExperience_v1"));
+  expect(stored).toBe(damaged);
+  await expect(page.locator("#missionMessage")).toContainText("storage is unavailable");
+});
+
+test("homepage does not display an accidental literal newline escape", async ({ page }) => {
+  await page.goto(new URL("", BASE).toString());
+  await expect(page.locator("body")).not.toContainText("\\n");
+});
+
 test("Genesis Omega Experience creates a mission, checks readiness, tracks progress, persists and exports", async ({ page }) => {
   await page.goto(new URL("experience.html", BASE).toString());
   await page.evaluate(() => localStorage.clear());
