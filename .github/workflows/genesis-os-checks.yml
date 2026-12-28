@@ -2,20 +2,24 @@ name: Genesis Operating System checks
 on:
   workflow_dispatch:
   pull_request:
-    branches: [genesis-command-universe-foundation]
+    branches: [genesis-command-universe-foundation, gos-001a/adaptive-lifecycle-foundation]
     paths:
       - "genesis-os/**"
       - "tests/gos-smoke.py"
       - "tests/gos-browser.spec.js"
+      - "tests/gos-001b-storage.spec.js"
       - "playwright.gos.config.js"
+      - "docs/GOS-001B-*.md"
       - ".github/workflows/genesis-os-checks.yml"
   push:
-    branches: [gos-001a/adaptive-lifecycle-foundation]
+    branches: [gos-001a/adaptive-lifecycle-foundation, gos-001b/durable-memory-recovery-foundation]
     paths:
       - "genesis-os/**"
       - "tests/gos-smoke.py"
       - "tests/gos-browser.spec.js"
+      - "tests/gos-001b-storage.spec.js"
       - "playwright.gos.config.js"
+      - "docs/GOS-001B-*.md"
       - ".github/workflows/genesis-os-checks.yml"
 permissions:
   contents: read
