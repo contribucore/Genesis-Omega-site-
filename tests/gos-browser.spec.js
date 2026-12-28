@@ -101,3 +101,60 @@ test("offline app shell reopens after first secure-origin load", async ({ page, 
   await expect(page.getByRole("heading", { name: /From first spark/i })).toBeVisible();
   await expect(page.locator("#network")).toContainText("Offline");
 });
+
+test("rejects malformed, oversized, and structurally invalid backups without replacing current work", async ({ page }) => {
+  let promptIndex = 0;
+  page.on("dialog", dialog => {
+    if (dialog.type() === "prompt") {
+      promptIndex += 1;
+      dialog.accept(promptIndex === 1 ? "Preservation test mission" : "Keep this mission safe");
+    } else dialog.accept();
+  });
+  await page.getByRole("button", { name: "Start a mission" }).click();
+  await page.getByRole("button", { name: "Backup & Help" }).click();
+
+  await page.locator("#importFile").setInputFiles({
+    name: "malformed.json",
+    mimeType: "application/json",
+    buffer: Buffer.from("{ definitely not valid JSON")
+  });
+  await expect(page.locator("#backupMessage")).toContainText("Import rejected");
+  await expect(page.locator("#missionName")).toHaveText("Preservation test mission");
+
+  await page.locator("#importFile").setInputFiles({
+    name: "oversized.json",
+    mimeType: "application/json",
+    buffer: Buffer.alloc(2 * 1024 * 1024 + 1, 65)
+  });
+  await expect(page.locator("#backupMessage")).toContainText("2 MB limit");
+  await expect(page.locator("#missionName")).toHaveText("Preservation test mission");
+
+  const invalidBackup = {
+    format: "GOS-001A backup",
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    state: {
+      schema: "gos001a.v1",
+      profile: {
+        guidance: "unknown",
+        pace: "steady",
+        interfaceMode: "adaptive",
+        textSize: "normal",
+        contrastMode: "normal",
+        motionMode: "system"
+      },
+      projects: [],
+      ideas: [],
+      events: [],
+      activeProjectId: null
+    }
+  };
+  await page.locator("#importFile").setInputFiles({
+    name: "invalid-preference.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(invalidBackup))
+  });
+  await expect(page.locator("#backupMessage")).toContainText("Invalid preference");
+  await expect(page.locator("#missionName")).toHaveText("Preservation test mission");
+});
+
