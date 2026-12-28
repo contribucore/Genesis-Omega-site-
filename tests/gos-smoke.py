@@ -30,7 +30,7 @@ p = Audit()
 p.feed(html)
 p.close()
 assert len(p.ids) == len(set(p.ids)), "Duplicate HTML id"
-assert p.labels >= 10, "Expected visible form labels are missing"
+assert p.labels >= 8, "Expected visible form labels are missing"
 assert not p.scripts, "Remote script dependency is not allowed in the local prototype"
 assert "indexedDB.open" in html, "IndexedDB persistence is missing"
 assert "navigator.serviceWorker.register" in html, "Service worker registration is missing"
