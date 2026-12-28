@@ -4,7 +4,7 @@ This folder contains the working documentation for Genesis Omega.
 
 | Area | Purpose |
 |---|---|
-| [Business assessment](business/product-portfolio.md) | Product portfolio, commercial priorities, readiness, and go/no-go gates |
+| [Business assessment](business/product-portfolio.md) | Product portfolio, commercial priorities, readiness, and go/no-go gates |\n| [Hustle Economy](business/hustle-economy-system.md) | GENESIS-ECON-001 operating model, ethical revenue channels, automation stages, and 30-day sequence |\n| [Zero-budget launch kit](business/zero-budget-launch-kit.md) | First service pilot, free assets, outreach, delivery boundaries, and owner approvals |
 | [Market validation](business/market-validation.md) | Competitor landscape, customer discovery, and pilot evidence |
 | [Architecture](architecture/overview.md) | Conceptual system layers and component boundaries |
 | [Governance](governance/change-control.md) | Preservation, approvals, decisions, and change control |
@@ -17,7 +17,7 @@ This folder contains the working documentation for Genesis Omega.
 
 - `README.md` — project entry point and principles.
 - `index.html` — public project homepage.
-- `products.html` — product and service portfolio with honest readiness labels.
+- `products.html` — product and service portfolio with honest readiness labels.\n- `hustle-economy.html` — public overview of the free-learning and ethical-earning program.
 - `CONTRIBUTING.md` — contributor onboarding and review expectations.
 - `docs/` — project documentation and work tracking.
 
