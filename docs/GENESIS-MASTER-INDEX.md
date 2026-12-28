@@ -7,6 +7,9 @@ This index is additive. Preserve originals and prior revisions; do not overwrite
 - [Genesis Taskmaster Implementation Plan](GENESIS-TASKMASTER-IMPLEMENTATION-PLAN.md)
 - [Private Core Setup Guide](GENESIS-PRIVATE-CORE-SETUP.md)
 
+## Taskmaster & simplification
+- [Universal Taskmaster Simplification & One-Click Development Workflow](GENESIS-TASKMASTER-UNIVERSAL-SIMPLIFICATION.md)
+
 ## Taskmaster templates
 - [Job Intake](templates/GENESIS-JOB-INTAKE-TEMPLATE.md)
 - [Task Card](templates/GENESIS-TASK-CARD-TEMPLATE.md)
