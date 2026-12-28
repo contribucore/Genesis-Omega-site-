@@ -8,7 +8,7 @@
 <style>
 :root{color-scheme:dark;--bg:#071b20;--panel:#0d2930;--panel2:#12343b;--ink:#e9f5f3;--muted:#b5cbc7;--accent:#55d6c2;--line:#285057;--warn:#f0c674}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#071b20,#102c32);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
-a{color:var(--accent)}button,input,select,textarea{font:inherit}button{cursor:pointer;background:var(--accent);color:#062126;border:0;border-radius:10px;padding:10px 14px;font-weight:700}button.secondary{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid white;outline-offset:3px}
+a{color:var(--accent)}button,input,select,textarea{font:inherit}button{cursor:pointer;background:var(--accent);color:#062126;border:0;border-radius:10px;padding:10px 14px;font-weight:700}button.secondary{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid white;outline-offset:3px}.skip{position:absolute;left:-10000px;top:12px;background:var(--accent);color:#062126;padding:10px 14px;border-radius:8px;z-index:20}.skip:focus{left:12px}
 .wrap{max-width:1180px;margin:auto;padding:24px 18px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:16px}.brand{font-weight:850;letter-spacing:.08em;color:var(--accent)}.eyebrow{color:var(--accent);text-transform:uppercase;letter-spacing:.12em;font-size:.78rem;font-weight:800}
 h1{font-size:clamp(2rem,6vw,3.5rem);line-height:1.05;margin:.25em 0}h2{font-size:1.25rem;margin:0 0 12px}p{color:var(--muted)}.notice{margin:20px 0;background:#332b18;border:1px solid #806a37;color:#ffedc4;padding:14px;border-radius:12px}.notice strong{color:#fff2cf}
 .grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;margin:18px 0}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:17px;min-width:0}.span-3{grid-column:span 3}.span-4{grid-column:span 4}.span-5{grid-column:span 5}.span-7{grid-column:span 7}.span-8{grid-column:span 8}.span-12{grid-column:span 12}
@@ -19,9 +19,9 @@ form{display:grid;gap:10px}label{display:grid;gap:5px;color:var(--muted);font-si
 @media(max-width:800px){.span-3,.span-4,.span-5,.span-7,.span-8{grid-column:span 6}}@media(max-width:560px){.span-3,.span-4,.span-5,.span-7,.span-8,.span-12{grid-column:span 12}.columns{grid-template-columns:1fr}}
 </style>
 </head>
-<body><div class="wrap">
+<body><a class="skip" href="#main">Skip to content</a><div class="wrap">
 <header class="top"><div><div class="brand">CONTRIBUCORE</div><div class="small muted">Executive Command Center · Genesis foundation</div></div><div class="actions"><a href="../index.html">Public project site</a><button class="secondary" id="exportBtn" type="button">Export backup</button><label class="small">Import backup <input id="importFile" type="file" accept="application/json"></label></div></header>
-<main>
+<main id="main">
 <section style="padding:34px 0 10px"><div class="eyebrow">Working prototype · Stage 1</div><h1>One command center.<br>Many connected systems.</h1><p>Capture priorities, track work, and map future platform connections from one place.</p></section>
 <div class="notice"><strong>Prototype safety notice:</strong> This is a public, browser-only demonstration. Records are saved only in this browser on this device. There is no login, server sync, AI connection, or platform integration yet. Do not enter passwords, API keys, customer details, financial account data, or confidential information. Export a backup before changing devices or clearing browser data.</div>
 <section class="grid" aria-label="Overview">
