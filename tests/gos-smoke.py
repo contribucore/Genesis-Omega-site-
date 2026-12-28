@@ -50,7 +50,7 @@ assert "GenesisGOS001BStorage" in storage_module, "GOS-001B repository module is
 assert "legacy-migration-source" in storage_module, "GOS-001A migration source preservation is missing"
 assert "supersedesRevision" in storage_module and "journal" in storage_module, "Revision history or mutation journal is missing"
 assert "SHA-256" in storage_module and "GENESIS-GOS-BACKUP" in storage_module, "Backup integrity contract is missing"
-for marker in ["migrates GOS-001A data", "immutable revisions", "aborted revision transaction", "backup digest rejects tampering"]:
+for marker in ["migrates GOS-001A data", "immutable revisions", "atomically persists workspace", "rejects malformed legacy workspace", "aborted revision transaction", "backup digest rejects tampering", "rejects backups with missing revision history"]:
     assert marker in browser_tests, f"Expected GOS-001B browser test is missing: {marker}"
 for marker in ["Synthetic storage quota failure", "runs automated accessibility checks", "narrow mobile viewport", "keyboard users can reach", "browser storage is unavailable", "unreadable GOS-001B workspace", "write transaction is interrupted"]:
     assert marker in browser_tests, f"Expected browser acceptance test is missing: {marker}"
@@ -58,6 +58,7 @@ assert "../genesis-command-universe/" in p.links, "Command Universe return link 
 assert manifest["start_url"] == "./index.html" and manifest["display"] == "standalone", "PWA manifest is incomplete"
 assert 'caches.open(CACHE)' in sw and 'caches.match(req)' in sw, "Offline cache behavior is missing"
 assert 'k.startsWith("gos001a-")' in sw, "Service worker must only clean up its own cache namespace"
+assert '"./storage-v2.js"' in sw, "Offline shell must precache the durable storage module"
 
 scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.S)
 assert len(scripts) == 1, "Expected one application script"
