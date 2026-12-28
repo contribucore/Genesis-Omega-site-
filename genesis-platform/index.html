@@ -1,109 +1,129 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#071b22">
-<title>Genesis Omega | ContribuCore Command</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07151b"><meta name="description" content="Genesis Omega — ContribuCore's founder command workspace and engineering launch console.">
+<title>Genesis Omega | ContribuCore</title>
 <style>
-:root{color-scheme:dark;--bg:#07151b;--panel:#10262e;--panel2:#15323a;--line:#25464e;--text:#eef8f6;--muted:#9bb8b8;--teal:#45d5c4;--gold:#f2c879;--red:#f08d8d}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% -10%,#17434a 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-header{position:sticky;top:0;z-index:5;background:#071b22ee;backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:env(safe-area-inset-top) 16px 12px}
-.brand{display:flex;align-items:center;gap:11px}.mark{width:38px;height:38px;border:1px solid var(--teal);border-radius:13px;display:grid;place-items:center;color:var(--teal);font-weight:800;font-size:19px;box-shadow:0 0 22px #45d5c433}
-h1{font-size:17px;line-height:1.15;margin:0;letter-spacing:.08em}header small{color:var(--muted);font-size:10px;letter-spacing:.16em}
-main{max-width:960px;margin:auto;padding:18px 15px 100px}.hero{padding:20px;border:1px solid #28616a;border-radius:22px;background:linear-gradient(135deg,#12343c,#0c222b 68%,#10252b);box-shadow:0 14px 40px #0004}
-.eyebrow{color:var(--teal);font-size:11px;letter-spacing:.16em;font-weight:700}.hero h2{font-size:clamp(25px,7vw,38px);line-height:1.08;margin:10px 0}.hero p{color:#bdd1d0;margin:0 0 16px;max-width:620px}
-.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid #876d3a;color:var(--gold);background:#4d3a192e;border-radius:999px;padding:5px 10px;font-size:11px;font-weight:700}.dot{width:7px;height:7px;border-radius:50%;background:var(--gold)}
-.section-head{display:flex;align-items:center;justify-content:space-between;margin:23px 2px 10px}.section-head h3{font-size:14px;letter-spacing:.08em;margin:0}.muted{color:var(--muted);font-size:12px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:14px;min-width:0}.card .icon{font-size:20px;margin-bottom:7px}.card strong{display:block;font-size:14px}.card p{font-size:12px;color:var(--muted);margin:4px 0 0}
-.status{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--gold);margin-top:10px}.status:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gold)}
-.wide{margin-top:10px}.list{display:grid;gap:9px}.rowitem{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.rowitem:last-child{border:0}.rowitem strong{font-size:13px}.rowitem small{display:block;color:var(--muted);font-size:11px}
-button{font:inherit;cursor:pointer;border:1px solid #39717a;background:#12343c;color:var(--text);padding:9px 12px;border-radius:11px;font-size:12px}button.primary{background:var(--teal);color:#062127;border-color:var(--teal);font-weight:800}button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-.panel{display:none}.panel.active{display:block}.notice{border-left:3px solid var(--gold);background:#3e321b55;padding:12px 13px;border-radius:0 12px 12px 0;color:#ead7ae;font-size:12px;margin-top:14px}
-.nav{position:fixed;bottom:0;left:0;right:0;z-index:10;background:#081a20f2;backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:8px 6px calc(8px + env(safe-area-inset-bottom));display:flex;justify-content:space-around}
-.nav button{border:0;background:transparent;color:var(--muted);padding:7px 5px;min-width:0;flex:1;font-size:10px}.nav button span{display:block;font-size:17px;margin-bottom:2px}.nav button.active{color:var(--teal)}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.empty{border:1px dashed #41636a;border-radius:14px;padding:18px;text-align:center;color:var(--muted);font-size:12px}
-footer{color:#789596;font-size:10px;text-align:center;margin:25px 0 0}
-@media(min-width:680px){main{padding:28px 24px 60px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.nav{position:static;max-width:960px;margin:0 auto 20px;border:1px solid var(--line);border-radius:16px;padding:8px}.nav button{font-size:12px}.nav button span{display:inline;margin-right:5px}}
-</style>
-</head>
+:root{color-scheme:dark;--bg:#07151b;--panel:#10262e;--panel2:#15343b;--line:#28515a;--ink:#eef8f6;--muted:#a5bfbd;--teal:#45d5c4;--gold:#f2c879;--red:#f08d8d;--blue:#8ebcf5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% -10%,#17434a 0,transparent 38%),var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{position:sticky;top:0;z-index:10;background:#071b22ee;backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 15px 10px}.brand{display:flex;align-items:center;gap:11px;max-width:1100px;margin:auto}.mark{width:39px;height:39px;border:1px solid var(--teal);border-radius:13px;display:grid;place-items:center;color:var(--teal);font-size:21px;font-weight:800;box-shadow:0 0 22px #45d5c433}h1{font-size:16px;line-height:1.1;margin:0;letter-spacing:.1em}.brand small{color:var(--muted);font-size:10px;letter-spacing:.16em}
+main{max-width:1100px;margin:auto;padding:18px 14px 105px}.hero{padding:22px;border:1px solid #28616a;border-radius:22px;background:linear-gradient(135deg,#123b42,#0c222b 68%,#10252b);box-shadow:0 14px 40px #0004}.eyebrow{color:var(--teal);font-size:10px;letter-spacing:.17em;font-weight:800}.hero h2{font-size:clamp(27px,7vw,42px);line-height:1.08;margin:10px 0}.hero p{color:#c0d6d3;margin:0;max-width:720px}.tag{display:inline-block;margin-top:14px;border:1px solid #876d3a;color:var(--gold);border-radius:99px;padding:5px 10px;font-size:10px;font-weight:800;letter-spacing:.07em}
+nav{display:flex;gap:6px;overflow:auto;padding:12px 0;position:sticky;top:60px;z-index:8;background:#07151beF}nav button,.btn{white-space:nowrap;border:1px solid var(--line);background:#10262e;color:var(--ink);padding:9px 12px;border-radius:11px;font:inherit;font-size:12px;cursor:pointer}nav button.active,.btn.primary{background:var(--teal);border-color:var(--teal);color:#062127;font-weight:800}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:3px}.panel{display:none}.panel.active{display:block}.head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:20px 2px 10px}.head h3{font-size:14px;letter-spacing:.1em;margin:0}.muted{color:var(--muted);font-size:12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:14px;min-width:0}.card strong{display:block;font-size:14px}.card p{font-size:12px;color:var(--muted);margin:5px 0 0}.big{font-size:25px;font-weight:800;color:var(--teal)}.status{font-size:10px;color:var(--gold);margin-top:9px}.status:before{content:"● ";font-size:8px}.wide{margin-top:10px}.notice{border-left:3px solid var(--gold);background:#40341c55;padding:12px 13px;border-radius:0 12px 12px 0;color:#eadbb9;font-size:12px;margin-top:12px}.good{color:var(--teal)}.danger{color:var(--red)}.list{display:grid;gap:8px}.item{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:10px 0}.item:last-child{border:0}.item small{display:block;color:var(--muted);font-size:11px}.item label{display:flex;gap:9px;align-items:flex-start;font-size:12px}.item input{margin-top:3px;accent-color:var(--teal)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.field{width:100%;background:#071a20;border:1px solid var(--line);border-radius:10px;padding:11px;color:var(--ink);font:inherit;font-size:13px;margin:6px 0}.field::placeholder{color:#779594}textarea.field{min-height:90px;resize:vertical}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:130px}.progress{height:8px;background:#071a20;border-radius:99px;overflow:hidden;margin:9px 0}.progress>i{display:block;height:100%;background:var(--teal);width:0}.pill{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:3px 8px;font-size:10px;color:var(--muted)}.tabcontent{display:none}.tabcontent.active{display:block}.foot{color:#789596;font-size:10px;text-align:center;margin:26px 0 0}
+@media(min-width:720px){main{padding:28px 24px 60px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}nav{top:60px;flex-wrap:wrap}.hero{padding:30px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style></head>
 <body>
-<header><div class="brand"><div class="mark">Ω</div><div><h1>GENESIS OMEGA</h1><small>CONTRIBUCORE COMMAND</small></div></div></header>
+<header><div class="brand"><div class="mark">Ω</div><div><h1>GENESIS OMEGA</h1><small>CONTRIBUCORE • WE ARE THE FUTURE</small></div></div></header>
 <main>
-<section class="hero">
- <div class="eyebrow">OWNER WORKSPACE • FOUNDATION BUILD</div>
- <h2>One command center.<br>Many connected capabilities.</h2>
- <p>Bring projects, approved AI channels, people and connected systems into one place. Compare what is known, what is changing and what still needs verification.</p>
- <span class="pill"><i class="dot"></i> FOUNDATION PROTOTYPE — NOT CONNECTED</span>
-</section>
-<nav class="nav" aria-label="Main navigation">
- <button class="active" data-tab="home"><span>⌂</span>Home</button>
- <button data-tab="bridge"><span>◎</span>AI Bridge</button>
- <button data-tab="monitor"><span>◷</span>Live Monitor</button>
- <button data-tab="access"><span>⬡</span>Permissions</button>
- <button data-tab="library"><span>▤</span>Library</button>
+<section class="hero"><div class="eyebrow">FOUNDER COMMAND • UNIFIED BUILD</div><h2>Power through cooperation.<br>Strength through independence.</h2><p>One operating workspace for the ContribuCore mission: build useful products, coordinate intelligence, protect ownership, create opportunity, and keep every decision accountable.</p><span class="tag">LOCAL WORKSPACE PREVIEW • BACKEND NOT CONNECTED</span></section>
+<nav aria-label="Main navigation">
+<button class="active" data-tab="home">⌂ Home</button><button data-tab="build">▦ Build Board</button><button data-tab="audit">✓ 100-Point Audit</button><button data-tab="ai">◎ AI Council</button><button data-tab="quantum">⚛ Quantum Lab</button><button data-tab="vault">▤ Knowledge</button><button data-tab="control">⚙ Controls</button>
 </nav>
 <section id="home" class="panel active">
- <div class="section-head"><h3>COMMAND OVERVIEW</h3><span class="muted">Initial workspace</span></div>
- <div class="grid">
-  <article class="card"><div class="icon">🧠</div><strong>Genesis Core</strong><p>Shared coordination, policies and decision history.</p><div class="status">Architecture planned</div></article>
-  <article class="card"><div class="icon">◎</div><strong>AI Bridge</strong><p>Provider connections and side-by-side response review.</p><div class="status">No providers connected</div></article>
-  <article class="card"><div class="icon">◷</div><strong>Live Operations</strong><p>Events, freshness, alerts and system health.</p><div class="status">No live feeds connected</div></article>
-  <article class="card"><div class="icon">🛡</div><strong>Security</strong><p>Identity, access levels, approvals and audit trail.</p><div class="status">Design stage</div></article>
-  <article class="card"><div class="icon">▤</div><strong>Knowledge Library</strong><p>Blueprints, evidence, versions and project links.</p><div class="status">Integration pending</div></article>
-  <article class="card"><div class="icon">⌘</div><strong>Devices</strong><p>iPhone-first access, then Home Hub and local nodes.</p><div class="status">Device bridge pending</div></article>
- </div>
- <div class="notice">This is a safe visual shell. It has no sign-in, private database, AI connections, phone control or live telemetry yet. Do not enter confidential information.</div>
+<div class="head"><h3>COMMAND OVERVIEW</h3><span class="pill">Founder workspace</span></div>
+<div class="grid">
+<article class="card"><strong>Genesis Core</strong><p>Mission, decisions, system coordination and project direction.</p><div class="status">Architecture documented</div></article>
+<article class="card"><strong>AI Council</strong><p>Provider-neutral coordination, independent review and evidence comparison.</p><div class="status">Manual workflow; APIs not connected</div></article>
+<article class="card"><strong>Quantum & Future Tech</strong><p>Quantum research, hybrid algorithms and post-quantum security.</p><div class="status">Research layer; no QPU connected</div></article>
+<article class="card"><strong>ContribuCore Services</strong><p>Websites, social media, digital products and customer delivery.</p><div class="status">First revenue pathway to validate</div></article>
+<article class="card"><strong>Knowledge Continuity</strong><p>Versioned originals, project index, evidence and export.</p><div class="status">Local browser storage only</div></article>
+<article class="card"><strong>Omega Network</strong><p>Home Hub, ESP32 nodes, offline-first and community connectivity.</p><div class="status">Hardware roadmap; not connected</div></article>
+</div>
+<div class="head"><h3>WORKSPACE ACTIVITY</h3><span class="muted" id="lastSaved">Not saved yet</span></div>
+<div class="card"><div class="row"><div><div class="big" id="taskCount">0</div><small class="muted">Build tasks</small></div><div><div class="big" id="auditCount">0/100</div><small class="muted">Audit checks marked reviewed</small></div><div><div class="big">7</div><small class="muted">Command modules</small></div></div><div class="notice">This preview stores notes and checklist progress in this browser on this device. It is not an authenticated or encrypted company system. Do not enter passwords, API keys, customer records, financial account details, or confidential IP.</div></div>
 </section>
-<section id="bridge" class="panel">
- <div class="section-head"><h3>AI BRIDGE</h3><span class="muted">Provider-neutral design</span></div>
- <div class="grid">
-  <article class="card"><strong>ChatGPT</strong><p>Coordinator and reasoning channel.</p><div class="status">Not connected to this app</div></article>
-  <article class="card"><strong>Claude</strong><p>Independent analysis and critique.</p><div class="status">Availability to confirm</div></article>
-  <article class="card"><strong>Gemini</strong><p>Research and multimodal analysis.</p><div class="status">Availability to confirm</div></article>
-  <article class="card"><strong>Local Models</strong><p>Private or offline workloads where hardware permits.</p><div class="status">Not configured</div></article>
- </div>
- <div class="card wide"><strong>Bridge workflow</strong><div class="list" style="margin-top:10px">
-  <div class="rowitem"><div><strong>1. Prepare task packet</strong><small>Shared question, constraints and evidence requirements.</small></div><span class="muted">Planned</span></div>
-  <div class="rowitem"><div><strong>2. Dispatch to approved channels</strong><small>Official APIs or user-mediated handoff.</small></div><span class="muted">Pending</span></div>
-  <div class="rowitem"><div><strong>3. Compare and challenge</strong><small>Agreement, contradictions, sources and confidence.</small></div><span class="muted">Pending</span></div>
-  <div class="rowitem"><div><strong>4. Human decision and record</strong><small>Approval, provenance and revision history.</small></div><span class="muted">Planned</span></div>
- </div></div>
+<section id="build" class="panel">
+<div class="head"><h3>BUILD BOARD</h3><span class="muted">Add and track work</span></div>
+<div class="card"><div class="row"><input id="taskTitle" class="field" placeholder="Add a build task..." aria-label="New task"><select id="taskTrack" class="field" aria-label="Task category"><option>Platform</option><option>AI Bridge</option><option>Security</option><option>Revenue</option><option>Knowledge</option><option>Hardware</option><option>Quantum</option><option>Accessibility</option></select></div><button class="btn primary" id="addTask">Add task</button></div>
+<div class="card wide"><div class="head"><strong>Current work queue</strong><span class="pill" id="taskTotal">0 tasks</span></div><div id="tasks" class="list"><div class="muted">No tasks yet. Add the first task above.</div></div></div>
+<div class="notice">Task records stay in this browser only until exported. Shared team collaboration and cloud sync require the secure backend stage.</div>
 </section>
-<section id="monitor" class="panel">
- <div class="section-head"><h3>LIVE OPERATIONS MONITOR</h3><span class="muted">Source-aware</span></div>
- <div class="card"><strong>Connection status</strong><p class="muted">No external feeds are connected in this prototype.</p><div class="empty" style="margin-top:12px">Live telemetry will appear here only after a source is authorized and tested.</div></div>
- <div class="card wide"><strong>Every data tile will show</strong><div class="list" style="margin-top:10px">
-  <div class="rowitem"><div><strong>Source</strong><small>Where the information came from.</small></div></div>
-  <div class="rowitem"><div><strong>Last updated</strong><small>Timestamp and time zone.</small></div></div>
-  <div class="rowitem"><div><strong>Freshness</strong><small>Live, recently updated, stale or unknown.</small></div></div>
-  <div class="rowitem"><div><strong>Verification</strong><small>Confirmed, partial, conflicting or unverified.</small></div></div>
- </div></div>
+<section id="audit" class="panel">
+<div class="head"><h3>100-POINT ENGINEERING REVIEW</h3><span class="muted">Review checklist</span></div>
+<div class="card"><div class="row"><div><div class="big" id="auditProgress">0%</div><small class="muted">Reviewed checkpoints</small></div><div><div class="big" id="auditRemaining">100</div><small class="muted">Not yet reviewed</small></div></div><div class="progress"><i id="auditBar"></i></div><p>Checking a box means the item has been examined, not that it has passed or been implemented. Evidence and a separate validation step are required before a green status.</p></div>
+<div id="auditGroups"></div>
 </section>
-<section id="access" class="panel">
- <div class="section-head"><h3>PERMISSIONS & APPROVALS</h3><span class="muted">Least privilege</span></div>
- <div class="card"><strong>Recommended default: ask before access</strong><p>Genesis starts with no access to personal iPhone content. Each integration gets a separate permission and can be revoked.</p><div class="list" style="margin-top:10px">
-  <div class="rowitem"><div><strong>Read information</strong><small>View only the specific approved source.</small></div><span class="pill">Approval</span></div>
-  <div class="rowitem"><div><strong>Change information</strong><small>Edit only within the approved workspace.</small></div><span class="pill">Approval</span></div>
-  <div class="rowitem"><div><strong>Send or publish</strong><small>External communication or public changes.</small></div><span class="pill">Confirm</span></div>
-  <div class="rowitem"><div><strong>Financial or destructive actions</strong><small>Purchases, transfers, deletion or account changes.</small></div><span class="pill">Explicit approval</span></div>
- </div></div>
- <div class="notice">Owner authority does not mean unlimited access to other people's private data. Team and family workspaces will have separate identities and permissions.</div>
+<section id="ai" class="panel">
+<div class="head"><h3>AI COUNCIL & BRIDGE</h3><span class="pill">Provider-neutral</span></div>
+<div class="grid">
+<article class="card"><strong>Coordinator</strong><p>Turns the goal into a scoped task packet, tracks decisions and requests approval.</p><div class="status">Design stage</div></article>
+<article class="card"><strong>Independent reviewers</strong><p>Different models critique assumptions, sources, calculations and failure modes.</p><div class="status">Manual handoff only</div></article>
+<article class="card"><strong>Local intelligence</strong><p>Private/offline models where the Chromebook or future Home Hub can support them.</p><div class="status">Hardware benchmark pending</div></article>
+</div>
+<div class="card wide"><strong>AI task packet</strong><p>Use this template when asking another provider to independently review a project. Remove sensitive information before sharing.</p><textarea id="aiPacket" class="field">MISSION:
+QUESTION:
+KNOWN FACTS AND SOURCES:
+ASSUMPTIONS TO CHALLENGE:
+CONSTRAINTS: low cost, privacy, ownership, accessibility, reversible decisions.
+RETURN: recommendation, evidence, uncertainty, risks, test plan, cost.</textarea><div class="actions"><button class="btn primary" id="copyPacket">Copy task packet</button></div></div>
+<div class="notice">MCP is a candidate standard for approved tools and context. A2A is a candidate for agent-to-agent task delegation. Neither automatically makes a remote AI trustworthy. Require scoped permissions, identity, provenance, cost limits and human approval.</div>
 </section>
-<section id="library" class="panel">
- <div class="section-head"><h3>KNOWLEDGE & PROJECT LIBRARY</h3><span class="muted">Preserve every revision</span></div>
- <div class="grid">
-  <article class="card"><strong>Master Blueprints</strong><p>Reusable project architecture and standards.</p></article>
-  <article class="card"><strong>Evidence Records</strong><p>Sources, tests, uncertainty and decisions.</p></article>
-  <article class="card"><strong>Version History</strong><p>Originals preserved; changes tracked.</p></article>
- </div>
- <div class="empty" style="margin-top:12px">Library connection is not active. No files are stored by this prototype.</div>
+<section id="quantum" class="panel">
+<div class="head"><h3>QUANTUM & ADVANCED COMPUTING LAB</h3><span class="pill">Research / experiment</span></div>
+<div class="card"><strong>Practical strategy: classical first, quantum when justified</strong><p>Quantum computers are specialized co-processors, not replacements for ordinary servers or AI models. Start with a classical baseline, define a measurable workload, simulate candidate quantum algorithms, and only then test hardware access if the results justify the cost.</p></div>
+<div class="grid wide">
+<article class="card"><strong>IBM Quantum + Qiskit</strong><p>Learning, circuit construction, simulators and access to quantum processors subject to account and service terms.</p><a href="https://quantum.cloud.ibm.com/" target="_blank" rel="noopener">Official IBM Quantum platform ↗</a></article>
+<article class="card"><strong>Amazon Braket</strong><p>One service for exploring simulators and multiple hardware modalities; usage and provider charges must be checked first.</p><a href="https://aws.amazon.com/braket/" target="_blank" rel="noopener">Official Amazon Braket ↗</a></article>
+<article class="card"><strong>Azure Quantum</strong><p>Quantum development kit, simulators and access to supported hardware providers.</p><a href="https://learn.microsoft.com/en-us/azure/quantum/overview-azure-quantum" target="_blank" rel="noopener">Official Azure Quantum ↗</a></article>
+</div>
+<div class="card wide"><strong>Candidate experiments</strong><div class="list">
+<div class="item"><div><strong>Optimization comparison</strong><small>Compare a classical solver with a quantum-inspired or hybrid approach on a small scheduling or routing problem.</small></div><span class="pill">Candidate</span></div>
+<div class="item"><div><strong>Simulation and chemistry research</strong><small>Study whether quantum simulation is relevant to a defined materials or chemistry question.</small></div><span class="pill">Long-term</span></div>
+<div class="item"><div><strong>Quantum machine-learning evaluation</strong><small>Test only against a classical baseline; do not assume quantum advantage.</small></div><span class="pill">Experimental</span></div>
+<div class="item"><div><strong>Post-quantum cryptography</strong><small>Plan for standardized quantum-resistant cryptography. This is security engineering, not quantum computing.</small></div><span class="pill good">Priority</span></div>
+</div></div>
+<div class="notice">No quantum hardware is connected and no quantum jobs have been run by this website. Quantum advantage must be demonstrated for a specific workload. Never send confidential company or customer data to a third-party quantum service without an approved data and security review.</div>
 </section>
-<footer>CONTRIBUCORE • POWER THROUGH COOPERATION • PROTOTYPE ONLY</footer>
+<section id="vault" class="panel">
+<div class="head"><h3>KNOWLEDGE & CONTINUITY</h3><span class="muted">Exportable local records</span></div>
+<div class="card"><strong>Founder notes</strong><p>Use this space for non-confidential working notes and next steps.</p><textarea id="founderNotes" class="field" placeholder="Project notes, decisions to revisit, links to source documents..."></textarea><div class="actions"><button class="btn primary" id="saveNotes">Save notes on this device</button><button class="btn" id="exportData">Export workspace JSON</button><label class="btn" for="importData">Import workspace JSON</label><input id="importData" type="file" accept="application/json" hidden></div></div>
+<div class="card wide"><strong>Permanent knowledge rules</strong><div class="list">
+<div class="item"><div><strong>Preserve originals</strong><small>Never overwrite a source blueprint; create a dated revision.</small></div></div>
+<div class="item"><div><strong>Keep provenance</strong><small>Record source, author, date, confidence and verification status.</small></div></div>
+<div class="item"><div><strong>Separate fact from proposal</strong><small>Label research, assumptions, design, prototype, tested and released distinctly.</small></div></div>
+<div class="item"><div><strong>Maintain portable copies</strong><small>Export open formats and keep independent backups once secure storage is available.</small></div></div>
+</div></div>
+</section>
+<section id="control" class="panel">
+<div class="head"><h3>SECURITY & SYSTEM CONTROLS</h3><span class="pill">Not yet enforced</span></div>
+<div class="grid">
+<article class="card"><strong>Identity</strong><p>Future: owner account, passkeys/MFA, recovery and session controls.</p><div class="status">Not implemented</div></article>
+<article class="card"><strong>Authorization</strong><p>Future: least privilege, resource-level checks and explicit approvals.</p><div class="status">Not implemented</div></article>
+<article class="card"><strong>Secrets</strong><p>Future: server-side secret manager, rotation and revocation.</p><div class="status">No secrets stored here</div></article>
+<article class="card"><strong>Audit & recovery</strong><p>Future: append-only event log, independent backups and restore drills.</p><div class="status">Not implemented</div></article>
+<article class="card"><strong>Accessibility</strong><p>Design target: WCAG 2.2 AA review, keyboard support, readable contrast, reduced motion and plain language.</p><div class="status">Initial interface only; not certified</div></article>
+<article class="card"><strong>Quantum-safe roadmap</strong><p>Evaluate NIST standardized post-quantum algorithms through supported, maintained libraries and protocols.</p><div class="status">Research stage</div></article>
+</div>
+<div class="notice"><strong>Privacy boundary:</strong> this static app has no login, backend, encryption layer, access control or cloud synchronization. Browser local storage is not a secure vault. The public repository must never contain credentials, personal records, customer data or confidential invention details.</div>
+</section>
+<footer>CONTRIBUCORE • POWER THROUGH COOPERATION • STRENGTH THROUGH INDEPENDENCE • PROTECTION THROUGH ACCOUNTABILITY</footer>
 </main>
 <script>
-const tabs=[...document.querySelectorAll('[data-tab]')];
-function activate(id){document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===id));tabs.forEach(b=>b.classList.toggle('active',b.dataset.tab===id));window.scrollTo({top:0,behavior:'smooth'});}
-tabs.forEach(b=>b.addEventListener('click',()=>activate(b.dataset.tab)));
-</script>
-</body></html>
+const AUDIT=[
+["01 • Ownership & governance",["Confirm company legal name, status and good standing from official records.","Create a company asset and intellectual-property register.","Confirm founder ownership and operating agreement language with counsel.","Document company ownership of assigned work product and inventions.","Create contributor confidentiality and IP assignment workflow.","Define founder authority, approvals and spending limits.","Prepare succession and incapacity procedures with counsel.","Set conflict-of-interest and related-party transaction rules.","Create records retention and document versioning policy.","Separate public, internal, confidential and restricted information." ]],
+["02 • Product & user experience",["Define primary users and their first successful task.","Map mobile-first navigation and clear page hierarchy.","Keep the official ContribuCore visual identity consistent.","Provide plain-language labels and useful empty states.","Support keyboard-only navigation and visible focus.","Check contrast, text scaling and readable line lengths.","Respect reduced-motion preferences and avoid flashing content.","Test forms, errors, validation and confirmation messages.","Provide low-bandwidth and resilient loading behavior.","Run usability checks with diverse users and accessibility needs." ]],
+["03 • Platform architecture",["Define frontend, backend, database and storage boundaries.","Use documented API contracts and versioned schemas.","Keep provider-specific services behind replaceable adapters.","Separate development, staging and production environments.","Use infrastructure configuration that can be reproduced.","Define dependency ownership and supported versions.","Add health checks and structured operational logging.","Define rate limits, timeouts, retries and idempotency.","Create rollback and migration procedures.","Document system diagrams, data flows and dependencies." ]],
+["04 • Identity & application security",["Choose a mature identity provider after comparison.","Require MFA or passkeys for owner and administrator accounts.","Enforce server-side authorization on every protected resource.","Use least privilege and deny access by default.","Protect sessions, cookies and CSRF-sensitive actions.","Validate and normalize all untrusted input.","Protect against XSS, injection and insecure deserialization.","Set security headers and a restrictive content security policy.","Add abuse controls, rate limits and account recovery safeguards.","Complete an OWASP ASVS-based security verification review." ]],
+["05 • Privacy, data & recovery",["Create a data inventory and classify sensitivity.","Collect only information needed for a defined purpose.","Obtain informed consent for every external data integration.","Define retention, correction, export and deletion controls.","Encrypt data in transit and at rest using supported standards.","Keep API keys and tokens out of browser code and source control.","Use managed secrets with rotation and revocation.","Create independent backups with retention rules.","Test restoration from backup and document recovery time.","Create incident response, breach triage and notification procedures." ]],
+["06 • AI coordination & agents",["Define a provider-neutral task and response schema.","Maintain a provider and model capability registry.","Use official APIs or clearly marked human-mediated handoff.","Set per-provider budgets, quotas and cost alerts.","Minimize context and redact sensitive information before dispatch.","Treat retrieved documents and agent outputs as untrusted data.","Require provenance, timestamps and source citations for factual claims.","Compare independent responses and surface disagreements.","Require human approval for consequential external actions.","Test model quality, prompt injection resistance and fallback behavior." ]],
+["07 • Knowledge, truth & continuity",["Assign stable IDs to projects, designs and decisions.","Preserve every original document unchanged.","Create dated revisions with a change summary.","Record source, author, timestamp and evidence quality.","Separate verified facts, hypotheses, opinions and proposals.","Add full-text search and duplicate detection.","Support open-format export and bulk import review.","Create an index linking projects, files, decisions and versions.","Test restore and integrity checks for knowledge archives.","Provide user-controlled correction, retention and deletion." ]],
+["08 • Revenue & opportunity operations",["Define the first paid website/social media service offer.","Set transparent packages, scope, pricing and revision limits.","Build a lead intake and customer qualification process.","Create proposal, contract, invoice and delivery templates.","Track customer consent, privacy and access permissions.","Measure revenue, costs, time and gross margin per project.","Create a portfolio using only authorized customer examples.","Verify grants and contracts at official source websites.","Track eligibility, deadlines, fees, match requirements and effort.","Screen opportunities for scams and require founder approval to apply." ]],
+["09 • Hardware, local AI & network",["Inventory each board and confirm exact chip/module markings.","Keep the programmed ESP32 distinct from the second ESP32D.","Verify wiring, voltage levels and power budget before connection.","Test MPU-6050 readings and calibration against known movement.","Define device identity and secure provisioning.","Evaluate secure boot and flash encryption for exact hardware revision.","Plan signed firmware updates and safe recovery.","Benchmark local model performance on available hardware.","Test offline-first synchronization and conflict resolution.","Measure mesh range, throughput, power and failure recovery in real conditions." ]],
+["10 • Advanced science, quantum & release",["Define a measurable workload before choosing a quantum algorithm.","Establish a reproducible classical baseline for every quantum experiment.","Use simulators before paid quantum hardware jobs.","Compare providers, access terms, queue time and total experiment cost.","Record circuit, backend, calibration context and reproducible results.","Evaluate hybrid quantum-classical methods only where relevant.","Track NIST post-quantum cryptography migration guidance.","Use maintained standardized cryptographic implementations; never invent encryption.","Run accessibility, security, performance and browser compatibility tests.","Release only after owner approval, rollback readiness and documented evidence." ]]
+];
+const $=id=>document.getElementById(id);const KEY="genesisOmegaWorkspace_v1";
+let state={tasks:[],notes:"",checked:{},updated:null};
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||"{}");state={...state,...v};}catch(e){}}
+function persist(){state.updated=new Date().toISOString();try{localStorage.setItem(KEY,JSON.stringify(state));$("lastSaved").textContent="Saved on this device • "+new Date(state.updated).toLocaleString();}catch(e){alert("Browser storage is unavailable or full. Export your workspace and try again.");}}
+function renderTasks(){const root=$("tasks");$("taskCount").textContent=state.tasks.length;$("taskTotal").textContent=state.tasks.length+" tasks";if(!state.tasks.length){root.innerHTML='<div class="muted">No tasks yet. Add the first task above.</div>';return;}root.innerHTML="";state.tasks.forEach((t,i)=>{const el=document.createElement("div");el.className="item";const label=document.createElement("label");const cb=document.createElement("input");cb.type="checkbox";cb.checked=!!t.done;cb.addEventListener("change",()=>{state.tasks[i].done=cb.checked;persist();renderTasks();});const wrap=document.createElement("div");const strong=document.createElement("strong");strong.textContent=t.title;const small=document.createElement("small");small.textContent=t.track+" • "+(t.done?"Complete":"Open");wrap.append(strong,small);label.append(cb,wrap);const del=document.createElement("button");del.className="btn";del.textContent="Remove";del.addEventListener("click",()=>{state.tasks.splice(i,1);persist();renderTasks();});el.append(label,del);root.append(el);});}
+function renderAudit(){const root=$("auditGroups");root.innerHTML="";let total=0,done=0;AUDIT.forEach((g,gi)=>{const card=document.createElement("div");card.className="card wide";const h=document.createElement("strong");h.textContent=g[0];card.append(h);g[1].forEach((s,si)=>{total++;const key=gi+"-"+si;const item=document.createElement("div");item.className="item";const label=document.createElement("label");const cb=document.createElement("input");cb.type="checkbox";cb.checked=!!state.checked[key];if(cb.checked)done++;cb.addEventListener("change",()=>{state.checked[key]=cb.checked;persist();renderAudit();});const span=document.createElement("span");span.textContent=s;label.append(cb,span);item.append(label);card.append(item);});root.append(card);});const pct=Math.round(done/total*100);$("auditCount").textContent=done+"/"+total;$("auditProgress").textContent=pct+"%";$("auditRemaining").textContent=total-done;$("auditBar").style.width=pct+"%";}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("active",x.id===b.dataset.tab));window.scrollTo({top:0,behavior:"smooth"});}));
+$("addTask").addEventListener("click",()=>{const title=$("taskTitle").value.trim();if(!title)return;state.tasks.push({title,track:$("taskTrack").value,done:false,created:new Date().toISOString()});$("taskTitle").value="";persist();renderTasks();});
+$("saveNotes").addEventListener("click",()=>{state.notes=$("founderNotes").value;persist();alert("Notes saved in this browser on this device.");});
+$("copyPacket").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("aiPacket").value);alert("Task packet copied.");}catch(e){$("aiPacket").select();alert("Select and copy the task packet.");}});
+$("exportData").addEventListener("click",()=>{state.notes=$("founderNotes").value;const blob=new Blob([JSON.stringify({format:"GenesisOmegaWorkspace",version:1,exportedAt:new Date().toISOString(),state},null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="genesis-omega-workspace-backup.json";a.click();URL.revokeObjectURL(a.href);});
+$("importData").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!data.state||!Array.isArray(data.state.tasks)||typeof data.state.checked!=="object")throw new Error("Invalid workspace backup");if(!confirm("Import and replace the current local workspace? Export a backup first if needed."))return;state={...state,...data.state};persist();$("founderNotes").value=state.notes||"";renderTasks();renderAudit();alert("Workspace imported.");}catch(err){alert("Import failed: "+err.message);}e.target.value="";});
+load();$("founderNotes").value=state.notes||"";if(state.updated)$("lastSaved").textContent="Saved on this device • "+new Date(state.updated).toLocaleString();renderTasks();renderAudit();
+</script></body></html>
