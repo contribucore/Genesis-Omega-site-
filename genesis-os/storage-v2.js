@@ -159,8 +159,7 @@
       if (!input || typeof input.id !== "string" || !input.id || typeof input.recordType !== "string" || !input.recordType || !input.content || typeof input.content !== "object") {
         throw new Error("A record needs an ID, type, and object content.");
       }
-      const existingSnapshots = await readAll("snapshots");
-      const tx = db.transaction(["meta", "records", "revisions", "journal", "snapshots"], "readwrite");
+      const tx = db.transaction(["records", "revisions", "journal"], "readwrite");
       const records = tx.objectStore("records");
       const prior = await requestValue(records.get(input.id));
       const timestamp = now();
@@ -257,7 +256,8 @@
       if (options.confirmReplace !== true) throw new Error("Restore requires explicit replace confirmation.");
       const verification = await verifyBackup(backup);
       const preRestoreSnapshot = await createSnapshot("pre-restore");
-      const tx = db.transaction(["records", "revisions", "journal"], "readwrite");
+      const existingSnapshots = await readAll("snapshots");
+      const tx = db.transaction(["meta", "records", "revisions", "journal", "snapshots"], "readwrite");
       const records = tx.objectStore("records");
       const revisions = tx.objectStore("revisions");
       const journal = tx.objectStore("journal");
