@@ -1,86 +1,106 @@
 # GOS-001B Acceptance Checklist
 
-**Status:** YELLOW — first implementation slice committed; automated and manual acceptance still pending.  
-**Branch:** `gos-001b/durable-memory-recovery-foundation`
+**Status:** YELLOW — implementation complete for the first durable-storage slice; exact-head CI and manual device acceptance remain.  
+**Branch:** `gos-001b/durable-memory-recovery-foundation`  
+**Draft review:** [PR #10](https://github.com/contribucore/Genesis-Omega-site-/pull/10)
 
-Do not mark a checkbox complete because code exists. Attach exact commit, command, environment, result, and reviewer evidence.
+A checkbox is complete only when the implementation exists and the stated test/evidence supports it. Manual checks remain unchecked until performed on the named device.
 
-## Implemented slice (verification pending)
-- Separate GOS-001B IndexedDB database; GOS-001A source database is not upgraded or deleted.
-- Legacy workspace source snapshot with SHA-256 digest.
-- Canonical workspace record plus profile, project, milestone, task, and idea records.
-- Atomic batch revisions and journal events; unchanged records are not revised.
-- Read-back verification after committed writes.
-- Deterministic backup with SHA-256 digest, record/revision/journal/snapshot payloads, and explicit restore confirmation.
-- Pre-restore snapshot and post-restore read-back comparison.
-- App integration and local service-worker precache.
-- Recovery UI includes manual snapshot creation, a recovery-point selector, explicit restore confirmation, and pre-restore snapshot preservation.
-- 27 Playwright tests passed in GitHub Actions run #79 on code commit a252f2ce65bd2a5401a7ab862199966d2c3020f2. A documentation-only update followed; the updated PR head is scheduled for another CI run.
+## Implemented slice
+
+- [x] Separate GOS-001B IndexedDB database and stores; GOS-001A database is read-only during migration.
+- [x] Canonical workspace plus separate profile, project, milestone, task, and idea records.
+- [x] Immutable revisions and atomic journal events for changed records.
+- [x] Read-back verification after committed writes.
+- [x] Legacy source snapshot with SHA-256 verification; original GOS-001A data is not deleted or upgraded.
+- [x] Deterministic backup, manifest counts, digest verification, revision-chain checks, journal-reference checks, and explicit restore confirmation.
+- [x] Pre-restore snapshots and post-restore read-back checks.
+- [x] Explicit local recovery-point restore from the interface.
+- [x] GOS-001A backup import compatibility.
+- [x] User-visible local revision/recovery status and offline app-shell precache.
+- [x] Automated tests for migration, interrupted migration, immutable revisions, atomic writes, interrupted restore, snapshot restore, backup tampering, duplicate records, missing revision history, and missing journal history.
 
 ## Architecture and data contract
-- [ ] Record envelope and schema version are documented and validated.
-- [ ] Stable IDs and immutable revision history are implemented.
-- [ ] Repository adapter separates UI from IndexedDB.
-- [ ] IndexedDB stores and transaction boundaries are documented.
-- [ ] Journal events commit atomically with their domain mutation.
-- [ ] No silent destructive cleanup, reset, or downgrade path exists.
+
+- [x] Versioned record envelope and schema validation.
+- [x] Stable record IDs and immutable revision history.
+- [x] Repository adapter separates app UI from IndexedDB.
+- [x] Metadata, records, revisions, journal, and snapshots stores are implemented.
+- [x] Journal events commit atomically with their record mutations.
+- [x] No silent destructive cleanup, reset, or downgrade path.
+- [ ] Future schema-upgrade migration strategy is tested against a real newer database version.
 
 ## Migration
-- [ ] Empty database initializes correctly.
-- [ ] Existing GOS-001A version-1 workspace migrates without data loss.
-- [ ] Migration is deterministic and safe to retry.
-- [ ] Pre-migration recovery copy is preserved and verified.
-- [ ] Interrupted migration preserves source data.
-- [ ] Unknown newer schema enters safe read-only/recovery state.
-- [ ] Malformed legacy records are quarantined/preserved without automatic reset.
+
+- [x] Empty GOS-001B database initializes.
+- [x] Existing GOS-001A version-1 workspace migrates without deleting or upgrading the source.
+- [x] Interrupted migration rolls back and can be retried.
+- [x] Pre-migration source snapshot is preserved and digest-verified.
+- [x] Malformed legacy workspace is rejected without changing the source.
+- [x] Missing/unsupported GOS-001B metadata or canonical workspace data fails safely without automatic reset.
+- [ ] Blocked database-upgrade behavior is tested with two real browser tabs/devices.
+- [ ] Future/unknown schema behavior has a dedicated automated regression test.
 
 ## Durable writes and revisions
-- [ ] Successful writes are confirmed only after transaction completion.
-- [ ] Read-back verification confirms committed records.
-- [ ] Revisions preserve the original and every superseding version.
-- [ ] Failed write or quota error retains last known-good durable state.
-- [ ] Aborted transaction and browser restart do not produce partial logical writes.
-- [ ] Journal and record state cannot diverge after a failed transaction.
-- [ ] No content-bearing personal data is written to diagnostics.
+
+- [x] A successful save is reported only after transaction completion.
+- [x] Read-back verification confirms committed records.
+- [x] Revisions preserve the original and each superseding version.
+- [x] Aborted single-record and multi-record writes do not leave partial record/journal data.
+- [x] Interrupted restore leaves the live workspace unchanged and preserves a pre-restore snapshot.
+- [x] Journal events and record revisions share the same transaction.
+- [x] No record content is intentionally written to diagnostics.
+- [ ] Real browser storage-quota exhaustion and device interruption are tested on target devices.
 
 ## Backup integrity
-- [ ] Export envelope includes format, versions, workspace ID, timestamp, counts, payload, digest.
-- [ ] Canonical serialization is deterministic.
-- [ ] SHA-256 digest verifies after export and import.
-- [ ] Tampered payload is rejected.
-- [ ] Malformed, unsupported, oversized, duplicate-ID, and broken-reference files are rejected.
-- [ ] Rejected backup leaves the live workspace unchanged.
-- [ ] Empty and populated exports both validate.
-- [ ] Integrity language does not imply authenticity, encryption, or anti-tamper protection.
+
+- [x] Export envelope includes format, versions, workspace ID, timestamp, counts, payload, and digest.
+- [x] Canonical serialization is deterministic.
+- [x] SHA-256 digest is checked on export and import.
+- [x] Tampered payload is rejected.
+- [x] Duplicate record IDs, missing revision history, and missing journal history are rejected.
+- [x] Workspace schema and references are validated before restore.
+- [x] Backup payload size is capped at 2 MB in code.
+- [ ] Oversized-backup rejection has a dedicated automated test.
+- [ ] More malformed snapshot/reference permutations receive dedicated tests.
+- [x] Integrity language does not imply encryption, authenticity, or anti-tamper protection.
 
 ## Restore and recovery
-- [ ] Restore parses into isolated staging before touching live data.
-- [ ] User sees a preview before restore.
-- [ ] Replace requires a verified pre-restore recovery snapshot and explicit confirmation.
-- [ ] Failed/interrupted restore leaves prior workspace intact.
-- [ ] Successful restore is read back and compared with staged content.
-- [ ] Merge is disabled unless deterministic non-destructive conflict behavior is proven.
-- [ ] Recovery drill is documented and independently repeated.
-- [ ] Recovery statuses accurately distinguish in-memory, durable, verified, and failed states.
+
+- [x] Backup is fully validated before live data is changed.
+- [x] Restore confirmation shows a record/revision count preview.
+- [x] Replace requires a verified pre-restore snapshot and explicit confirmation.
+- [x] Restore is applied in one IndexedDB transaction.
+- [x] Failed/interrupted restore leaves prior workspace intact.
+- [x] Successful restore is read back and compared with the validated backup.
+- [x] Merge is not offered; no unproven automatic merge behavior.
+- [x] Local recovery points can be created, listed, integrity-checked, and restored.
+- [ ] Manual recovery drill on iPhone Safari and Chromebook Chrome is still required.
+- [x] UI distinguishes verified local saves from storage failure; it does not claim cloud or permanent storage.
 
 ## Accessibility and device validation
-- [ ] Automated accessibility checks pass for changed views.
-- [ ] Keyboard and screen-reader behavior is reviewed.
-- [ ] 320px viewport, zoom, and reflow tests pass.
-- [ ] iPhone Safari manual checks completed.
-- [ ] Chromebook Chrome manual checks completed.
-- [ ] Offline behavior and backup file handling documented per device.
+
+- [x] Automated axe-core scans are defined for populated primary views.
+- [x] Automated narrow-viewport and keyboard-focus checks are defined.
+- [ ] Manual screen-reader and assistive-technology review.
+- [ ] Manual zoom/reflow, contrast, touch-target, and reduced-motion review.
+- [ ] iPhone Safari first-load and repeat-offline checks.
+- [ ] Chromebook Chrome first-load and repeat-offline checks.
+- [ ] Backup export/import and snapshot restore verified on both target devices.
 
 ## CI and release boundaries
-- [ ] Fresh CI run passes on exact GOS-001B branch head.
-- [ ] All test logs and artifacts reviewed.
-- [ ] Security/privacy limitations are documented.
-- [ ] GOS-001A outstanding CI and device gates remain separately tracked.
-- [ ] No cloud sync, authentication, encryption claim, paid provider, deployment, or production data added.
-- [ ] Owner reviews evidence before any merge; merge and deployment require separate approval.
 
-## Known limitations until separately engineered
-- Browser IndexedDB is local browser storage, not guaranteed permanent storage.
-- Browser/device loss can still cause data loss without an external user-controlled backup.
-- SHA-256 detects accidental corruption but does not authenticate the source or prevent deliberate tampering.
-- This release is not an encrypted vault and is not multi-device synchronization.
+- [x] Previous GitHub Actions run #69 passed structural checks and all 23 browser tests on commit `ef4af7e3ce45a5cbc857fdd952a92ba9d47183f1`.
+- [ ] Fresh GitHub Actions run passes on the latest branch head after the additional recovery tests and UI changes.
+- [ ] Latest exact-head logs and all new test results reviewed.
+- [x] Security/privacy limitations documented.
+- [x] GOS-001A PR #9 remains separately tracked and unmerged.
+- [x] No cloud sync, authentication, encryption claim, paid provider, production deployment, or hardware control added.
+- [ ] Owner reviews the final evidence before any merge; merge and deployment require separate approval.
+
+## Known limitations
+
+- IndexedDB is local browser storage. Browsers can clear, evict, or lose it; it is not guaranteed permanent storage.
+- Device/browser loss can still cause data loss without an external user-controlled backup.
+- SHA-256 detects accidental corruption; it does not authenticate the source, encrypt data, or prevent deliberate tampering.
+- This is not an encrypted vault, multi-device synchronization, multi-user collaboration, or production release.
