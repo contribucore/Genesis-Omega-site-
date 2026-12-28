@@ -117,9 +117,10 @@
         };
         add("profile", "owner", legacy.profile);
         for (const project of legacy.projects) {
-          add("project", project.id, project);
-          for (const milestone of project.milestones) add("milestone", project.id + ":" + milestone.id, { projectId: project.id, ...milestone });
-          for (const task of project.tasks) add("task", project.id + ":" + task.id, { projectId: project.id, ...task });
+          const { milestones = [], tasks = [], ...projectCore } = project;
+          add("project", project.id, projectCore);
+          for (const milestone of milestones) add("milestone", project.id + ":" + milestone.id, { projectId: project.id, ...milestone });
+          for (const task of tasks) add("task", project.id + ":" + task.id, { projectId: project.id, ...task });
         }
         for (const idea of legacy.ideas) add("idea", idea.id, idea);
         const legacySnapshot = { id: "legacy-" + workspaceId, kind: "legacy-migration-source", createdAt: timestamp,
@@ -222,9 +223,10 @@
       const inputs = [{ id: "workspace:main", recordType: "workspace", content: state },
         { id: "profile:owner", recordType: "profile", content: state.profile }];
       for (const project of state.projects) {
-        inputs.push({ id: "project:" + project.id, recordType: "project", content: project });
-        for (const milestone of project.milestones || []) inputs.push({ id: "milestone:" + project.id + ":" + milestone.id, recordType: "milestone", content: { projectId: project.id, ...milestone } });
-        for (const task of project.tasks || []) inputs.push({ id: "task:" + project.id + ":" + task.id, recordType: "task", content: { projectId: project.id, ...task } });
+        const { milestones = [], tasks = [], ...projectCore } = project;
+        inputs.push({ id: "project:" + project.id, recordType: "project", content: projectCore });
+        for (const milestone of milestones) inputs.push({ id: "milestone:" + project.id + ":" + milestone.id, recordType: "milestone", content: { projectId: project.id, ...milestone } });
+        for (const task of tasks) inputs.push({ id: "task:" + project.id + ":" + task.id, recordType: "task", content: { projectId: project.id, ...task } });
       }
       for (const idea of state.ideas) inputs.push({ id: "idea:" + idea.id, recordType: "idea", content: idea });
       return putRecords(inputs);
