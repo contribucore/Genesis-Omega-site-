@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071b20">
+<title>Genesis Omega — Tool Launchpad</title>
+<style>
+:root{color-scheme:dark;--bg:#071b20;--panel:#0d2930;--panel2:#12343b;--ink:#e9f5f3;--muted:#b5cbc7;--accent:#55d6c2;--line:#285057;--gold:#f0c674}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#071b20,#102c32);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+a{color:var(--accent)}a:focus-visible{outline:3px solid white;outline-offset:4px}.wrap{max-width:1080px;margin:auto;padding:22px 16px 54px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:16px}.brand{font-weight:850;letter-spacing:.1em;color:var(--accent)}.muted,small{color:var(--muted)}.eyebrow{color:var(--accent);font-size:.78rem;letter-spacing:.13em;text-transform:uppercase;font-weight:800}
+h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.08;margin:.3em 0}h2{font-size:1.2rem;margin:0 0 12px}.intro{max-width:760px;color:var(--muted)}
+.notice{margin:20px 0;padding:14px;border:1px solid #806a37;background:#332b18;border-radius:12px;color:#ffedc4}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:17px;min-width:0}
+.links{display:grid;gap:9px}.tool{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 12px;background:#092127;border:1px solid var(--line);border-radius:10px;text-decoration:none}.tool:hover{border-color:var(--accent);background:var(--panel2)}.tool span{display:block}.tool small{display:block}.tag{font-size:.75rem;border:1px solid var(--line);border-radius:99px;padding:3px 8px;color:var(--gold);white-space:nowrap}
+ol{padding-left:22px;color:var(--muted)}li{margin:7px 0}.team{padding:11px 0;border-top:1px solid var(--line)}.team:first-of-type{border:0}.team strong{display:block}.foot{border-top:1px solid var(--line);padding-top:16px;margin-top:24px;color:var(--muted);font-size:.9rem}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.tool{align-items:flex-start}.tag{white-space:normal}}
+</style></head>
+<body><div class="wrap">
+<header><div><div class="brand">CONTRIBUCORE</div><div class="muted">Genesis Omega · Command Center tools</div></div><a href="./index.html">← Back to Command Center</a></header>
+<main>
+<section style="padding:28px 0 8px"><div class="eyebrow">One place to start</div><h1>Genesis Tool Launchpad</h1><p class="intro">The handy starting point for the services currently used to build and verify Genesis Omega. Open the tool you need, follow the next-step checklist, and return here when finished.</p></section>
+<div class="notice"><strong>Access and safety:</strong> This page is a link hub, not a remote-control connection. It does not sign in to accounts or grant this assistant control of your phone or browser. Never paste passwords, one-time codes, API keys, recovery codes, or private customer information into chat or this public page. Use account sign-in directly on the official service.</div>
+<div class="grid">
+<section class="card"><h2>Project workspace</h2><div class="links">
+<a class="tool" href="./recovery.html"><span><strong>Genesis Recovery Center</strong><small>Return checklist, last stopping point, and backup/restore instructions</small></span><span class="tag">Start here</span></a>
+<a class="tool" href="./taskmaster.html"><span><strong>Genesis Taskmaster & Organizer</strong><small>Create jobs, tasks, approvals, blockers, and handoff reports (local prototype)</small></span><span class="tag">New prototype</span></a>
+<a class="tool" href="https://github.com/contribucore/Genesis-Omega-site-" target="_blank" rel="noopener"><span><strong>GitHub repository</strong><small>Source files, branches, project history</small></span><span class="tag">Active</span></a>
+<a class="tool" href="https://github.com/contribucore/Genesis-Omega-site-/pull/2" target="_blank" rel="noopener"><span><strong>Private-core draft review</strong><small>Review the prepared backend foundation</small></span><span class="tag">Draft PR #2</span></a>
+<a class="tool" href="https://contribucore.github.io/Genesis-Omega-site-/" target="_blank" rel="noopener"><span><strong>Public Genesis website</strong><small>Current published site</small></span><span class="tag">Live site</span></a>
+<a class="tool" href="https://contribucore.github.io/Genesis-Omega-site-/command-center-prototype/" target="_blank" rel="noopener"><span><strong>Command Center prototype</strong><small>Browser-only prototype; local device storage</small></span><span class="tag">Prototype</span></a>
+</div></section>
+<section class="card"><h2>Backend setup</h2><div class="links">
+<a class="tool" href="./test-teams.html"><span><strong>Genesis Team Test Bench</strong><small>Five repeatable specialist reviews with copy-ready prompts</small></span><span class="tag">Manual tests</span></a><a class="tool" href="../docs/GENESIS-PRIVATE-CORE-SETUP.md"><span><strong>Private-core setup guide</strong><small>Phone-friendly steps and security checklist</small></span><span class="tag">Read first</span></a><a class="tool" href="https://supabase.com/dashboard" target="_blank" rel="noopener"><span><strong>Supabase dashboard</strong><small>Private project, database, authentication</small></span><span class="tag">Setup pending</span></a>
+
+</div><ol><li>Confirm the project is named <code>genesis-omega-private</code>.</li><li>Confirm the selected project before opening SQL Editor.</li><li>Check whether the migration has already run; do not run it twice blindly.</li><li>Never share the service-role key or API secrets.</li></ol></section>
+<section class="card"><h2>Test teams</h2>
+<div class="team"><strong>Team A · Product & project intake</strong><small>Turns a plain-language request into requirements, acceptance criteria, and a task plan.</small></div>
+<div class="team"><strong>Team B · Architecture & engineering</strong><small>Reviews design, code structure, dependencies, database and integration plans.</small></div>
+<div class="team"><strong>Team C · Design & accessibility</strong><small>Checks mobile layouts, readable language, keyboard access, contrast, and inclusive design.</small></div>
+<div class="team"><strong>Team D · Security & privacy</strong><small>Checks authentication, permissions, secrets handling, data boundaries, and threat scenarios.</small></div>
+<div class="team"><strong>Team E · QA & release</strong><small>Runs tests, records failures, verifies fixes, prepares documentation and owner review.</small></div>
+<p class="muted"><small>These are planned test roles, not five connected autonomous agents yet. Initial testing can be coordinated manually until the orchestration engine exists.</small></p>
+</section>
+<section class="card"><h2>Before asking Genesis to take a job</h2><ol><li>State the outcome you want in ordinary language.</li><li>Identify any files, accounts, or systems it is allowed to use.</li><li>Set limits: no spending, external messages, production changes, or destructive actions without approval.</li><li>Ask for a plan, task owners, tests, and definition of done.</li><li>Review the evidence and approve only the next authorized action.</li></ol></section>
+</div>
+<section class="card"><h2>Current capability truth</h2><p class="muted">The website and command-center prototype are available. The private backend files and setup guide are prepared in a review branch, but Supabase deployment, sign-in, server-side AI connection, live agent orchestration, and end-to-end tests are not yet confirmed. This launchpad intentionally labels pending tools instead of pretending they are connected.</p></section>
+</main><footer class="foot">Genesis Omega · ContribuCore · Local-first, reviewable, accessible, and permission-controlled by design.</footer>
+</div></body></html>

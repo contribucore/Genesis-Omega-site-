@@ -1,0 +1,24 @@
+# Genesis Job Intake Record
+
+- Job ID:
+- Date created:
+- Requested by:
+- Job title:
+- Desired outcome:
+- Why it matters:
+- Priority: Critical / High / Normal / Later
+- Target date (if any):
+- Related project:
+- Approved workspace/files:
+- In-scope:
+- Out-of-scope:
+- Constraints (budget, device, time, accessibility, privacy):
+- Existing work to retrieve:
+- Assumptions (label each):
+- Open questions (essential only):
+- Required deliverables:
+- Definition of done:
+- Permission level requested: 0 / 1 / 2 / 3 / 4 / 5
+- Actions requiring owner approval:
+- Initial risk status: GREEN / BLUE / YELLOW / RED
+- Intake decision: Accept / Clarify / Hold / Decline
