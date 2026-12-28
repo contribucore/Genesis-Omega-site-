@@ -5,6 +5,27 @@ test.beforeEach(async ({ page }) => {
   await page.goto("index.html");
 });
 
+test("creates and restores a local recovery point through the interface", async ({ page }) => {
+  await expect(page.locator("#saveStatus")).toContainText("Saved locally");
+  await page.locator('[data-view="recovery"]').click();
+  await page.getByRole("button", { name: "Create recovery snapshot" }).click();
+  await expect(page.locator("#backupMessage")).toContainText("Recovery snapshot created");
+  await expect(page.locator("#snapshotSelect option")).toHaveCount(2);
+  const snapshotId = await page.locator("#snapshotSelect").inputValue();
+  expect(snapshotId).toBeTruthy();
+  await page.locator('[data-view="preferences"]').click();
+  await page.locator("#pace").selectOption("focused");
+  await page.getByRole("button", { name: "Save my preferences" }).click();
+  await expect(page.locator("#saveStatus")).toContainText("Saved locally");
+  await page.locator('[data-view="recovery"]').click();
+  await page.locator("#snapshotSelect").selectOption(snapshotId);
+  await page.getByRole("button", { name: "Restore selected snapshot" }).click();
+  page.once("dialog", dialog => dialog.accept());
+  await expect(page.locator("#backupMessage")).toContainText("Recovery point restored");
+  await page.locator('[data-view="preferences"]').click();
+  await expect(page.locator("#pace")).toHaveValue("steady");
+});
+
 test("creates a mission, adapts preferences, tracks tasks, and resumes after reload", async ({ page }) => {
   let promptIndex = 0;
   page.on("dialog", dialog => {
