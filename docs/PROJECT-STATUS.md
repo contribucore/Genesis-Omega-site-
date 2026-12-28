@@ -60,6 +60,9 @@
 - [ ] Define HWP-001A user requirements, minimum viable functions, cost, and power budget.
 - [ ] Define local storage, backup, restore, update, and access-control requirements.
 - [ ] Compare Reticulum, LoRa, Meshtastic, and Wi-Fi HaLow against use cases and regulatory constraints.
+- [ ] GON-001: complete Phase 0 requirements, threat model, regulatory review, and candidate protocol comparison.
+- [ ] GON-001: plan Phase 1 one-home lab using authorized links; record measured tests before any community or airborne expansion.
+- [ ] GON-001: evaluate satellite/NTN and HAPS as future partner/service layers; no airborne deployment is approved.
 - [ ] Select a small controlled network experiment only after comparison.
 
 ### P6 — Longer-term research
