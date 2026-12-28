@@ -61,6 +61,10 @@
 - [ ] Define local storage, backup, restore, update, and access-control requirements.
 - [ ] Compare Reticulum, LoRa, Meshtastic, and Wi-Fi HaLow against use cases and regulatory constraints.
 - [ ] GON-001: complete Phase 0 requirements, threat model, regulatory review, and candidate protocol comparison.
+- [x] Archive GON-002 distributed information and transfer architecture.
+- [x] Add public Network & Data Lab page and Launchpad/homepage bridges.
+- [ ] GON-002: build a local chunking, manifest, hash-verification, and resumable-transfer proof using synthetic test files.
+- [ ] GON-002: compare IPFS/libp2p with simpler local/LAN transfer before selecting components.
 - [ ] GON-001: plan Phase 1 one-home lab using authorized links; record measured tests before any community or airborne expansion.
 - [ ] GON-001: evaluate satellite/NTN and HAPS as future partner/service layers; no airborne deployment is approved.
 - [ ] Select a small controlled network experiment only after comparison.
