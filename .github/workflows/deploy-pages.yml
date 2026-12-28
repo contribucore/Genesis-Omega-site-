@@ -13,13 +13,27 @@ permissions:
   pages: write
   id-token: write
 
+# Do not interrupt an active production deployment because another commit arrives.
 concurrency:
   group: "pages"
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Validate local pages, anchors, and assets
+        run: python scripts/check_site.py
+
   build:
     runs-on: ubuntu-latest
+    needs: validate
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -29,6 +43,7 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: "."
+
   deploy:
     environment:
       name: github-pages
