@@ -1,0 +1,62 @@
+name: Validate Genesis Omega public experience
+
+on:
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "experience.html"
+      - "index.html"
+      - "assets/**"
+      - "tests/site.spec.js"
+      - "scripts/check_site.py"
+      - ".github/workflows/validate-public-site.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Validate local pages, anchors, and assets
+        run: python scripts/check_site.py
+
+  browser-smoke:
+    runs-on: ubuntu-latest
+    needs: validate
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Playwright
+        run: |
+          npm install --no-save @playwright/test
+          npx playwright install --with-deps chromium
+      - name: Start local static site
+        run: |
+          python -m http.server 4173 --directory . > /tmp/genesis-site.log 2>&1 &
+          for attempt in $(seq 1 20); do
+            if curl --fail --silent http://127.0.0.1:4173/ >/dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/genesis-site.log
+          exit 1
+      - name: Test local pages and interactions
+        env:
+          SITE_URL: http://127.0.0.1:4173/
+        run: npx playwright test tests/site.spec.js --reporter=line
