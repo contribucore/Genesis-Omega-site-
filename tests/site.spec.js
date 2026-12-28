@@ -45,7 +45,7 @@ test("Launchpad pathfinder, shortlist, search and filters work", async ({ page }
   await expect(page.locator("#pathResult")).toContainText("engineering path");
   await page.getByRole("button", { name: "Save this next step" }).click();
   await expect(page.locator("#shortlist")).toContainText("Follow the engineering path");
-  await page.locator("#ecosystemSearch").fill("network");
+  await page.locator("#ecosystemSearch").fill("libp2p");
   await expect(page.locator("#ecosystemCards .launch-card:visible")).toHaveCount(1);
   await page.locator("#ecosystemSearch").fill("no-such-ecosystem-item");
   await expect(page.locator("#noMatches")).toBeVisible();
