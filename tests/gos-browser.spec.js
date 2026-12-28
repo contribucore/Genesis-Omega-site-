@@ -66,14 +66,14 @@ test("exports and validates a backup before restoring", async ({ page }) => {
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export backup" }).click();
   const download = await downloadPromise;
-  expect(download.suggestedFilename()).toContain("genesis-gos-001a-backup.json");
+  expect(download.suggestedFilename()).toBe("genesis-gos-backup.json");
 
   const state = await page.evaluate(() => new Promise((resolve, reject) => {
-    const req = indexedDB.open("GenesisGOS001A", 1);
+    const req = indexedDB.open("GenesisGOS001B", 1);
     req.onsuccess = () => {
       const db = req.result;
-      const get = db.transaction("workspace", "readonly").objectStore("workspace").get("gos001a_workspace_v1");
-      get.onsuccess = () => resolve(get.result);
+      const get = db.transaction("records", "readonly").objectStore("records").get("workspace:main");
+      get.onsuccess = () => { db.close(); resolve(get.result.content); };
       get.onerror = () => reject(get.error);
     };
     req.onerror = () => reject(req.error);
@@ -180,7 +180,7 @@ test("restores the last durable workspace when a local write fails", async ({ pa
     window.__failNextWorkspaceWrite = true;
   });
   await page.locator('[data-status]').first().selectOption("doing");
-  await expect(page.locator("#saveStatus")).toContainText("previous saved workspace restored");
+  await expect(page.locator("#saveStatus")).toContainText("prior durable revision retained");
   await expect(page.locator('[data-status]').first()).toHaveValue("ready");
   await expect(page.locator("#missionName")).toHaveText("Storage failure preservation mission");
   await page.reload();
@@ -239,13 +239,13 @@ test("degrades safely when browser storage is unavailable", async ({ browser }) 
   await context.close();
 });
 
-test("does not overwrite an unreadable saved workspace during startup", async ({ page }) => {
+test("does not overwrite an unreadable GOS-001B workspace during startup", async ({ page }) => {
   await page.evaluate(() => new Promise((resolve, reject) => {
-    const req = indexedDB.open("GenesisGOS001A", 1);
+    const req = indexedDB.open("GenesisGOS001B", 1);
     req.onsuccess = () => {
       const db = req.result;
-      const tx = db.transaction("workspace", "readwrite");
-      tx.objectStore("workspace").put({ schema: "unexpected.corrupt.schema" }, "gos001a_workspace_v1");
+      const tx = db.transaction("records", "readwrite");
+      tx.objectStore("records").put({ id: "workspace:main", recordType: "workspace", revision: 1, content: { schema: "unexpected.corrupt.schema" } }, "workspace:main");
       tx.oncomplete = () => { db.close(); resolve(); };
       tx.onerror = () => reject(tx.error);
     };
@@ -254,16 +254,16 @@ test("does not overwrite an unreadable saved workspace during startup", async ({
   await page.reload();
   await expect(page.locator("#saveStatus")).toContainText("Local storage unavailable");
   const saved = await page.evaluate(() => new Promise((resolve, reject) => {
-    const req = indexedDB.open("GenesisGOS001A", 1);
+    const req = indexedDB.open("GenesisGOS001B", 1);
     req.onsuccess = () => {
       const db = req.result;
-      const get = db.transaction("workspace", "readonly").objectStore("workspace").get("gos001a_workspace_v1");
+      const get = db.transaction("records", "readonly").objectStore("records").get("workspace:main");
       get.onsuccess = () => { db.close(); resolve(get.result); };
       get.onerror = () => reject(get.error);
     };
     req.onerror = () => reject(req.error);
   }));
-  expect(saved.schema).toBe("unexpected.corrupt.schema");
+  expect(saved.content.schema).toBe("unexpected.corrupt.schema");
 });
 
 test("restores the last durable workspace when a write transaction is interrupted", async ({ page }) => {
