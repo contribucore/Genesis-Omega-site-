@@ -158,3 +158,31 @@ test("rejects malformed, oversized, and structurally invalid backups without rep
   await expect(page.locator("#missionName")).toHaveText("Preservation test mission");
 });
 
+test("restores the last durable workspace when a local write fails", async ({ page }) => {
+  let promptIndex = 0;
+  page.on("dialog", dialog => {
+    if (dialog.type() === "prompt") {
+      promptIndex += 1;
+      dialog.accept(promptIndex === 1 ? "Storage failure preservation mission" : "Keep prior data");
+    } else dialog.accept();
+  });
+  await page.getByRole("button", { name: "Start a mission" }).click();
+  await page.evaluate(() => {
+    const originalPut = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (...args) {
+      if (window.__failNextWorkspaceWrite && this.transaction.mode === "readwrite") {
+        window.__failNextWorkspaceWrite = false;
+        throw new DOMException("Synthetic storage quota failure", "QuotaExceededError");
+      }
+      return originalPut.apply(this, args);
+    };
+    window.__failNextWorkspaceWrite = true;
+  });
+  await page.locator('[data-status]').first().selectOption("doing");
+  await expect(page.locator("#saveStatus")).toContainText("previous saved workspace restored");
+  await expect(page.locator('[data-status]').first()).toHaveValue("ready");
+  await expect(page.locator("#missionName")).toHaveText("Storage failure preservation mission");
+  await page.reload();
+  await expect(page.locator("#missionName")).toHaveText("Storage failure preservation mission");
+  await expect(page.locator('[data-status]').first()).toHaveValue("ready");
+});
