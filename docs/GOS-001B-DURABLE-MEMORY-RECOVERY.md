@@ -183,27 +183,32 @@ A green result must identify exact commit, test command, environment, expected/a
 
 ## 13. Current implementation and evidence
 
-Implemented on this branch (not yet independently verified):
+Implemented on this branch:
 
-- genesis-os/storage-v2.js provides a separate versioned IndexedDB database with meta, records, revisions, journal, and snapshots stores.
-- The original GOS-001A database is read as a migration source only. The migration does not upgrade or delete it; it preserves a digest-checked legacy source snapshot in GOS-001B.
-- The application uses a canonical workspace:main record plus separate profile, project, milestone, task, and idea records.
-- Workspace and domain-record changes are submitted as one IndexedDB transaction. A journal event and immutable revision are written for each changed record; unchanged domain records do not receive unnecessary revisions.
-- Writes are reported saved only after transaction completion and read-back verification.
-- Manual snapshots and backup exports use deterministic canonical JSON and SHA-256 integrity checks. Backup payloads include records, revisions, journal entries, and recovery snapshots.
-- Restore validates the complete backup, requires explicit replacement confirmation, creates a pre-restore snapshot, applies changes in one transaction, and compares restored records/revisions/journal entries on read-back.
-- The application continues to accept the earlier GOS-001A version-1 backup format by creating a pre-import snapshot and a new workspace revision.
-- The service worker precaches the local storage module for offline app-shell use.
-- Browser acceptance tests cover migration/source preservation, immutable revisions, interrupted writes, backup tampering, and pre-restore snapshots.
+- Separate versioned IndexedDB database with metadata, current records, immutable revisions, journal events, and recovery snapshots.
+- Read-only migration from GOS-001A. The original database is never upgraded or deleted; its source workspace is preserved in a digest-checked migration snapshot and verified before the migrated workspace opens.
+- Startup avoids re-reading the legacy database after migration. Missing metadata, missing canonical workspace data, unsupported metadata schema, and interrupted migration fail safely without automatic reset.
+- Canonical workspace record plus separate profile, project, milestone, task, and idea records.
+- Atomic multi-record writes; changed records receive immutable revisions and journal events in the same transaction. Unchanged records do not receive unnecessary revisions.
+- Transaction completion and read-back verification before saves are reported as successful.
+- Deterministic backup serialization, SHA-256 integrity checks, size limit, manifest counts, record/revision-chain validation, journal-to-revision completeness, snapshot integrity checks, and strict workspace validation.
+- Explicit backup restore with confirmation, a verified pre-restore snapshot, a single IndexedDB replacement transaction, and post-restore read-back comparison.
+- Explicit local recovery-point restore from the UI. The selected snapshot is integrity-checked, a pre-restore snapshot is created, and restore is confirmed before replacement.
+- GOS-001A version-1 backup import remains supported with a pre-import snapshot and a new workspace revision.
+- Local revision and recovery status is visible in Mission Control. The interface states that the feature is local-only and does not claim encryption or permanent storage.
+- Service worker precaches the storage module for offline app-shell use.
+- Draft PR #10 opened against GOS-001A; no merge or deployment performed.
 
-Not yet verified / not yet complete:
+Automated evidence:
+- GitHub Actions run #69 passed structural validation and all 23 browser tests on commit `ef4af7e3ce45a5cbc857fdd952a92ba9d47183f1`.
+- Additional hardening and six more tests were added after that passing run: snapshot restore, duplicate record rejection, missing journal-history rejection, interrupted migration retry, interrupted restore rollback, and recovery UI create/restore. A fresh run on the current branch head is required before treating those additions as verified.
 
-- GitHub Actions run #57 passed the structural smoke check and all 19 browser tests on commit d539904dfaa6abe0525764e70c51bc5a4e4344cc. Subsequent hardening added full workspace validation, safe refusal when metadata or the canonical workspace record is missing, and additional atomic-batch/canonicalization tests. Those later changes still require a fresh passing CI run on the latest branch head.
-- Migration failure cases (malformed legacy workspace, unknown schema, blocked upgrade) need dedicated tests.
-- Backup validation still needs broader negative tests for duplicate IDs, missing revisions, broken journal references, oversized payloads, and empty workspaces.
-- Recovery snapshots and restored backup contents need additional independent drills.
-- iPhone Safari and Chromebook Chrome manual checks, offline reload, storage quota behavior, and assistive-technology review remain outstanding.
-- GOS-001A PR #9 remains separate, draft, and unmerged. Its latest-head CI and manual device validation remain outstanding.
-- This is still a local prototype, not an encrypted vault, sync service, multi-user system, or production release.
+Remaining acceptance gates:
+- Exact-current-head CI must pass, including all expanded browser tests.
+- Dedicated negative tests for blocked database upgrades, unsupported metadata schema, oversized backup, and more malformed reference combinations remain desirable.
+- iPhone Safari and Chromebook Chrome manual checks, first-load/repeat-offline checks, zoom/reflow, keyboard, screen-reader, and assistive-technology review remain outstanding.
+- Storage quota and real-device interruption behavior require manual/device validation beyond simulated browser tests.
+- GOS-001A PR #9 remains separate, draft, and unmerged; its own latest-head CI and device acceptance must be handled separately.
+- Browser IndexedDB can be cleared, evicted, or lost with the device. Keep a user-controlled external backup. This is not an encrypted vault, cloud sync, multi-user system, or production release.
 
-GOS-001B remains isolated from GOS-001A and other open pull requests. No merge, deployment, or public release is authorized by this implementation work.
+GOS-001B is a draft review only. No merge, deployment, public release, paid service, or destructive data operation is authorized by this work.
