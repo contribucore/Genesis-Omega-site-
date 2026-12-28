@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#061318">
+<meta name="description" content="Open the Genesis Omega interactive experience: plan a mission, coordinate work, check readiness, and explore the ContribuCore vision in a working local browser demo.">
+<title>Genesis Omega Experience | ContribuCore</title>
+<link rel="stylesheet" href="assets/site.css">
+<style>
+:root{--glow:#65ead8;--gold:#f2c879;--surface:#0a2028;--surface2:#0d2a33;--edge:#2d6068}
+body{background:radial-gradient(ellipse at 50% -10%,#1b6268 0,transparent 40%),linear-gradient(145deg,#041116,#09232a 58%,#061318)}
+.ex-wrap{width:min(1280px,100% - 34px);margin:auto}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:15px 0;border-bottom:1px solid #2a5960}
+.status-live{display:inline-flex;align-items:center;gap:9px;color:#c5fff5;font-size:.82rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.dot{width:9px;height:9px;border-radius:50%;background:#6cf2be;box-shadow:0 0 15px #6cf2be}
+.demo-label{border:1px solid #4b8585;border-radius:99px;padding:5px 11px;color:#d3e8e4;font-size:.78rem}
+.hero-x{position:relative;overflow:hidden;margin:26px 0 22px;padding:clamp(24px,5vw,54px);border:1px solid #3c7d80;border-radius:26px;background:linear-gradient(105deg,#06171df2 3%,#09262de8 56%,#09242bd1),radial-gradient(ellipse at 80% 50%,#1b6970 0,transparent 56%);box-shadow:0 25px 75px #0007,inset 0 1px #b5fff522}
+.hero-x:after{content:"";position:absolute;right:2%;top:5%;width:min(42vw,470px);aspect-ratio:1;border-radius:50%;border:1px solid #71f1df30;background:repeating-radial-gradient(circle,transparent 0 34px,#65ead81b 35px 36px),conic-gradient(from 20deg,transparent,#54d8c533,transparent,#f2c87922,transparent);mask-image:radial-gradient(circle,transparent 0 22%,#000 23% 100%);pointer-events:none}
+.hero-inner{position:relative;z-index:1;max-width:790px}
+.kicker{color:var(--glow);font-size:.75rem;font-weight:900;letter-spacing:.2em;text-transform:uppercase}
+.hero-x h1{font-size:clamp(2.5rem,7vw,5.7rem);line-height:.98;letter-spacing:-.055em;margin:.18em 0 .25em}
+.hero-x h1 span{color:var(--glow);text-shadow:0 0 30px #65ead855}
+.hero-x p{font-size:clamp(1rem,2vw,1.2rem);max-width:690px}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 12px}
+.hero-actions a,.hero-actions button{font:inherit}
+.pill-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.pill-x{border:1px solid #3f7376;border-radius:99px;padding:5px 10px;color:#cce9e4;font-size:.76rem;background:#08252bd9}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 26px}
+.metric{padding:16px;border:1px solid #2d5d64;border-radius:15px;background:linear-gradient(145deg,#10343b,#081d24);min-width:0}
+.metric b{display:block;font-size:clamp(1.35rem,3vw,2rem);line-height:1.15;color:#eafffb;font-variant-numeric:tabular-nums}
+.metric span{font-size:.77rem;color:#a9c6c1}
+.layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(280px,.8fr);gap:16px;align-items:start}
+.panel-x{border:1px solid #2f6269;border-radius:20px;background:linear-gradient(150deg,#0e3038f2,#071b22f7);box-shadow:0 15px 38px #0004;padding:clamp(17px,2.5vw,24px);min-width:0}
+.panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
+.panel-head h2{font-size:1.28rem;margin:0}
+.eyebrow-x{color:var(--glow);font-size:.7rem;letter-spacing:.17em;font-weight:900;text-transform:uppercase}
+.subtle{color:#9ebbb6;font-size:.85rem}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:grid;gap:6px;min-width:0}
+.field.full{grid-column:1/-1}
+.field label{color:#d4e7e3;font-size:.86rem;font-weight:700}
+.field input,.field select,.field textarea{width:100%;min-width:0;border:1px solid #39636a;border-radius:10px;background:#06191f;color:#f0fbf8;padding:11px 12px;font:inherit}
+.field textarea{min-height:88px;resize:vertical}
+.btn-x{display:inline-flex;justify-content:center;align-items:center;gap:8px;border:1px solid #7af3e2;border-radius:10px;background:linear-gradient(135deg,#9dfff0,#40cbb9 60%,#249b9b);color:#062127;font-weight:900;padding:11px 16px;cursor:pointer;text-decoration:none}
+.btn-x:hover{filter:brightness(1.06);color:#04191c}
+.btn-x.secondary{background:#08232a;color:#e8f8f5;border-color:#497d7e}
+.btn-x.ghost{background:transparent;color:#c6e6e0;border-color:#3a686c}
+.btn-x:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.btn-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.notice-x{padding:12px 14px;border:1px solid #7b6a3e;border-left:3px solid var(--gold);border-radius:10px;background:#352c1b66;color:#f2e4c3;font-size:.83rem}
+.notice-x p{margin:4px 0 0;color:#d7c9a9}
+.task-list{display:grid;gap:9px}
+.task{display:flex;align-items:flex-start;gap:10px;padding:11px;border:1px solid #2c565e;border-radius:11px;background:#071c22}
+.task input{margin-top:5px;accent-color:#65ead8;width:18px;height:18px;flex:0 0 auto}
+.task label{flex:1;min-width:0;color:#d7e9e5}
+.task.done label{text-decoration:line-through;color:#87aaa3}
+.task small{display:block;color:#91b0aa;font-size:.75rem;margin-top:2px}
+.empty-x{padding:20px;border:1px dashed #416a6d;border-radius:12px;color:#a8c3be;text-align:center}
+.readiness{display:grid;gap:9px}
+.check-row{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid #315d62;border-radius:10px;background:#071d23}
+.check-icon{width:22px;height:22px;flex:0 0 auto;display:grid;place-items:center;border-radius:50%;font-weight:900;font-size:.78rem}
+.pass{background:#143d35;color:#8df0c4}.pending{background:#463a21;color:#f6d68c}
+.check-row b{display:block;color:#e4f3ef;font-size:.88rem}.check-row small{display:block;color:#9dbbb4;margin-top:2px}
+.network-card{position:relative;overflow:hidden;min-height:260px;border:1px solid #315f67;border-radius:16px;background:radial-gradient(circle at 50% 50%,#1c626755,transparent 43%),#061a20;padding:10px}
+.network-card svg{width:100%;height:auto;display:block}
+.node-label{font-size:11px;fill:#d9f8f2;font-weight:700}
+.node-sub{font-size:8px;fill:#9ec5be}
+.node-pulse{animation:pulse 3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{50%{opacity:.38;transform:scale(1.16)}}
+.project-list{display:grid;gap:10px}
+.project-card{padding:13px;border:1px solid #315d63;border-radius:12px;background:#071d23}
+.project-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.project-card h3{margin:0 0 4px;font-size:1rem;color:#e6faf5}
+.project-card p{font-size:.8rem;margin:4px 0;color:#9ebbb6}
+.tag-x{display:inline-block;padding:3px 8px;border:1px solid #3e706e;border-radius:99px;color:#c7f1e8;font-size:.69rem;white-space:nowrap}
+.progress{height:7px;border-radius:99px;background:#15373d;overflow:hidden;margin:10px 0 4px}
+.progress span{display:block;height:100%;background:linear-gradient(90deg,#35bba9,#9dfff0);width:0}
+.small-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.small-actions button{font-size:.76rem;padding:7px 10px}
+.section-x{margin:28px 0}
+.section-title{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:13px}
+.section-title h2{margin:0;font-size:clamp(1.4rem,3vw,2rem)}
+.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.feature{padding:18px;border:1px solid #2c5a61;border-radius:15px;background:linear-gradient(150deg,#0d3037,#071c22)}
+.feature .num{font-size:.72rem;color:var(--gold);font-weight:900;letter-spacing:.16em}
+.feature h3{margin:7px 0;color:#dff8f2;font-size:1.02rem}
+.feature p{font-size:.85rem;margin:0}
+.footer-x{padding:22px 0 38px;border-top:1px solid #28535a;margin-top:32px;color:#9cb8b2;font-size:.82rem}
+.footer-x p{margin:6px 0}
+.toast{min-height:24px;color:#a8f4d4;font-size:.84rem;margin-top:8px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){.ex-wrap{width:calc(100% - 24px)}.hero-x{padding:25px 19px;border-radius:19px}.hero-x:after{width:80vw;right:-18%;top:24%}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.feature-grid{grid-template-columns:1fr}.panel-x{padding:16px}.metrics{gap:8px}.metric{padding:12px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to experience</a>
+<header class="site-header"><div class="wrap header-inner">
+<a class="brand" href="index.html" aria-label="ContribuCore home"><svg class="brand-mark" viewBox="0 0 64 64" role="img" aria-label="ContribuCore emblem"><defs><linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e1fff9"/><stop offset=".42" stop-color="#54d8c5"/><stop offset="1" stop-color="#167d83"/></linearGradient></defs><path d="M32 3 58 50 32 61 6 50Z" fill="none" stroke="url(#metal)" stroke-width="2.5"/><path d="M14 46 32 12 50 46" fill="none" stroke="url(#metal)" stroke-width="2"/><path d="M18 31 32 22 46 31 32 40Z" fill="#0b242a" stroke="#77f2df" stroke-width="1.8"/><ellipse cx="32" cy="31" rx="7.5" ry="4.5" fill="none" stroke="#d7fff8" stroke-width="1.8"/><circle cx="32" cy="31" r="2.2" fill="#d7fff8"/><path d="M22 49h20" stroke="#f2c879" stroke-width="1.6" stroke-linecap="round"/></svg><span>CONTRIBUCORE<small>WE ARE THE FUTURE</small></span></a>
+<nav aria-label="Main navigation"><a href="index.html">Home</a><a href="launchpad.html">Launchpad</a><a href="experience.html" aria-current="page">Experience</a><a href="research.html">Research</a><a href="roadmap.html">Roadmap</a></nav>
+</div></header>
+<main id="main" class="ex-wrap">
+<div class="topline"><div class="status-live"><span class="dot" aria-hidden="true"></span> Genesis interface online</div><div class="demo-label">INTERACTIVE BROWSER DEMO · NO ACCOUNT REQUIRED</div><div class="subtle" id="localClock">Local system time</div></div>
+<section class="hero-x"><div class="hero-inner">
+<div class="kicker">ContribuCore presents</div><h1>GENESIS <span>OMEGA</span></h1>
+<p class="lead">A new way to turn human ideas into coordinated action. Bring the goal. Genesis helps map the work, reveal what is missing, and keep the next step clear.</p>
+<p>Power through cooperation. Strength through independence. Protection through accountability. Progress without leaving anyone behind.</p>
+<div class="hero-actions"><a class="btn-x" href="#mission">Start a mission <span aria-hidden="true">↗</span></a><a class="btn-x secondary" href="#architecture">Explore the system</a></div>
+<div class="pill-row"><span class="pill-x">Human-directed</span><span class="pill-x">Local-first demo</span><span class="pill-x">Evidence over hype</span><span class="pill-x">Built for everyone</span></div>
+</div></section>
+<div class="metrics" aria-label="Demo workspace overview">
+<div class="metric"><b id="metricMissions">0</b><span>Missions in this browser</span></div><div class="metric"><b id="metricTasks">0</b><span>Work items tracked</span></div><div class="metric"><b id="metricDone">0%</b><span>Demo progress</span></div><div class="metric"><b id="metricReady">0/4</b><span>Readiness checks passed</span></div>
+</div>
+<div class="layout">
+<section class="panel-x" id="mission">
+<div class="panel-head"><div><div class="eyebrow-x">01 · Mission control</div><h2>Give Genesis a goal.</h2><p class="subtle">Describe what you want to make happen. This demo builds a practical starting plan in your browser.</p></div><span class="tag-x">Working demo</span></div>
+<form id="missionForm" class="form-grid">
+<div class="field full"><label for="missionName">What are we calling this mission?</label><input id="missionName" maxlength="90" required placeholder="Example: Build our first community Home Hub"></div>
+<div class="field"><label for="missionType">What kind of work is it?</label><select id="missionType"><option value="digital">Digital product / website</option><option value="hardware">Hardware / electronics</option><option value="research">Research / investigation</option><option value="community">Community / business</option><option value="network">Network / local AI</option></select></div>
+<div class="field"><label for="missionPriority">Priority</label><select id="missionPriority"><option value="high">High priority</option><option value="normal" selected>Normal</option><option value="explore">Explore / learn first</option></select></div>
+<div class="field full"><label for="missionGoal">What should be true when this is finished?</label><textarea id="missionGoal" maxlength="700" required placeholder="Describe the result in plain language. What should a person be able to do?"></textarea></div>
+<div class="field full"><label for="missionConstraint">Important limits (optional)</label><input id="missionConstraint" maxlength="240" placeholder="Example: phone + Chromebook, no paid services, accessible"></div>
+<div class="field full"><div class="btn-row"><button class="btn-x" type="submit">Create mission &amp; plan</button><button class="btn-x secondary" type="button" id="sampleMission">Load a sample mission</button></div><div class="toast" id="missionMessage" role="status" aria-live="polite"></div></div>
+</form>
+</section>
+<aside class="panel-x">
+<div class="panel-head"><div><div class="eyebrow-x">02 · Network view</div><h2>One system. Many parts.</h2><p class="subtle">An architectural illustration of the intended ecosystem—not a live connected network.</p></div></div>
+<div class="network-card"><svg viewBox="0 0 360 250" role="img" aria-labelledby="netTitle netDesc"><title id="netTitle">Genesis Omega conceptual architecture</title><desc id="netDesc">A central Genesis core connects to human contributors, knowledge, local devices, and approved external tools.</desc>
+<g stroke="#56d9c8" stroke-opacity=".52" stroke-width="1.5" fill="none"><path d="M180 121 65 54M180 121 295 54M180 121 65 195M180 121 295 195"/><path d="M65 54 295 54M65 195 295 195" stroke-dasharray="4 6"/></g>
+<circle cx="180" cy="121" r="47" fill="#0d3940" stroke="#70f3df" stroke-width="2"/><circle cx="180" cy="121" r="37" fill="none" stroke="#70f3df" stroke-opacity=".35"/><path d="M180 85 200 121 180 157 160 121Z" fill="#0b242a" stroke="#e2fff8" stroke-width="1.4"/><circle cx="180" cy="121" r="7" fill="#7ff7e5"/><circle class="node-pulse" cx="180" cy="121" r="55" fill="none" stroke="#6cf2be" stroke-opacity=".4"/>
+<g><circle cx="65" cy="54" r="22" fill="#123c43" stroke="#e9c879"/><text x="65" y="58" text-anchor="middle" class="node-label">H</text><text x="65" y="87" text-anchor="middle" class="node-label">HUMANS</text><text x="65" y="99" text-anchor="middle" class="node-sub">direction + consent</text></g>
+<g><circle cx="295" cy="54" r="22" fill="#123c43" stroke="#65ead8"/><text x="295" y="58" text-anchor="middle" class="node-label">M</text><text x="295" y="87" text-anchor="middle" class="node-label">MEMORY</text><text x="295" y="99" text-anchor="middle" class="node-sub">knowledge + evidence</text></g>
+<g><circle cx="65" cy="195" r="22" fill="#123c43" stroke="#65ead8"/><text x="65" y="199" text-anchor="middle" class="node-label">D</text><text x="65" y="228" text-anchor="middle" class="node-label">DEVICES</text></g>
+<g><circle cx="295" cy="195" r="22" fill="#123c43" stroke="#e9c879"/><text x="295" y="199" text-anchor="middle" class="node-label">B</text><text x="295" y="228" text-anchor="middle" class="node-label">BRIDGES</text></g>
+<text x="180" y="118" text-anchor="middle" class="node-label">GENESIS</text><text x="180" y="132" text-anchor="middle" class="node-sub">human-led core</text>
+</svg></div>
+<div class="notice-x" style="margin-top:12px"><strong>Truth boundary</strong><p>This page runs its own local demo logic. It is not connected to private accounts, AI providers, ESP32 hardware, cloud storage, or a live mesh network.</p></div>
+</aside>
+</div>
+<section class="section-x">
+<div class="section-title"><div><div class="eyebrow-x">03 · Readiness &amp; foresight</div><h2>Think ahead before work begins.</h2><p class="subtle">Genesis checks the mission for common missing pieces and suggests the next safe step.</p></div><button class="btn-x secondary" id="runReadiness" type="button">Run readiness check</button></div>
+<div class="panel-x"><div id="readinessOutput" class="readiness"><div class="empty-x">Create a mission to begin. The readiness scan is rule-based in this demo.</div></div><div class="toast" id="readinessMessage" role="status" aria-live="polite"></div></div>
+</section>
+<section class="section-x">
+<div class="section-title"><div><div class="eyebrow-x">04 · Work in motion</div><h2>Your mission workspace.</h2><p class="subtle">Check off tasks as you go. Your progress updates immediately and is saved locally when browser storage is available.</p></div><div class="btn-row"><button class="btn-x secondary" type="button" id="exportData">Export workspace</button><button class="btn-x ghost" type="button" id="resetData">Reset demo data</button></div></div>
+<div class="layout"><div class="panel-x"><div class="panel-head"><div><h2 id="activeMissionTitle">No active mission yet</h2><p class="subtle" id="activeMissionGoal">Create a mission to see its work plan.</p></div><span class="tag-x" id="activeMissionStatus">Awaiting mission</span></div><div class="progress"><span id="missionProgress"></span></div><div class="subtle" id="progressText">0 of 0 tasks complete</div><div class="task-list" id="taskList" style="margin-top:15px"><div class="empty-x">Your tasks will appear here.</div></div></div>
+<div class="panel-x"><div class="panel-head"><div><div class="eyebrow-x">Mission log</div><h2>Recent activity</h2><p class="subtle">A local record of actions in this demo.</p></div></div><div id="activityLog" class="project-list"><div class="empty-x">No activity recorded yet.</div></div></div></div>
+</section>
+<section class="section-x" id="architecture"><div class="section-title"><div><div class="eyebrow-x">05 · The operating principles</div><h2>Designed to grow without losing the mission.</h2></div></div>
+<div class="feature-grid">
+<article class="feature"><div class="num">01 / MAP</div><h3>Understand the whole job</h3><p>Goals, dependencies, risks, resources, and acceptance checks belong in one understandable plan.</p></article>
+<article class="feature"><div class="num">02 / MEMORY + TRUTH</div><h3>Preserve what is learned</h3><p>Keep sources, decisions, revisions, and test results. Separate verified facts from ideas and assumptions.</p></article>
+<article class="feature"><div class="num">03 / EXECUTE + GUARD</div><h3>Move safely with approval</h3><p>Prepare useful work, explain consequences, and require human approval for consequential actions.</p></article>
+</div></section>
+<section class="section-x panel-x"><div class="eyebrow-x">A real beginning</div><h2>Not a promise that everything is finished.</h2><p>This experience is a functioning front-end prototype. It demonstrates mission intake, rule-based planning, readiness checks, task tracking, local persistence, and export. Secure sign-in, shared multi-device data, live AI connections, communications, hardware control, and autonomous background services are not connected here.</p><div class="btn-row"><a class="btn-x" href="roadmap.html">See the verified roadmap</a><a class="btn-x secondary" href="research.html">Explore the research</a><a class="btn-x ghost" href="contribute.html">Join the work</a></div></section>
+</main>
+<footer class="ex-wrap footer-x"><strong>CONTRIBUCORE · GENESIS OMEGA</strong><p>Power through cooperation. Strength through independence. Protection through accountability. Progress without leaving anyone behind.</p><p>Demo data stays in this browser unless you export it. Do not enter passwords, financial details, private medical information, or other sensitive information.</p><p><a href="index.html">Return to ContribuCore home</a> · <a href="roadmap.html">Roadmap</a> · <a href="contribute.html">Contribute</a></p></footer>
+<script>
+"use strict";
+(function(){
+const KEY="genesisOmegaExperience_v1";
+const $=id=>document.getElementById(id);
+const templates={
+digital:["Define the user and the problem this release solves.","Map the screens, content, and data flow.","Build a small working version with accessible controls.","Test links, forms, errors, keyboard use, and mobile layouts.","Review privacy, recovery, and release readiness."],
+hardware:["Confirm exact board, chip, and sensor markings.","Check datasheets, pinouts, voltage, and power limits.","Draw and review the wiring plan before powering on.","Test one function at a time and record measurements.","Document repeatability, enclosure, safety, and recovery."],
+research:["Define the question and what evidence would answer it.","Collect official documentation and independent sources.","Map components, dependencies, incentives, and failure modes.","Test hypotheses lawfully using low-risk reproducible methods.","Record findings, uncertainty, and the next research question."],
+community:["Identify who benefits and what outcome they need.","Define a small service or pilot with clear boundaries.","Map the people, resources, costs, and responsibilities.","Test the process with feedback and accessibility checks.","Document delivery, support, and lessons learned."],
+network:["Define users, data boundaries, and the threat model.","Separate public pages, private services, and credentials.","Prototype one local function with synthetic data.","Test identity, permissions, export, backup, and restore.","Measure offline behavior, reliability, privacy, and cost."]
+};
+let state={schema:"genesis-omega-demo-v1",missions:[],activeId:null,activity:[]};
+let storageOK=true;
+let storageWritable=true;
+function uid(){return (crypto&&crypto.randomUUID)?crypto.randomUUID():"demo-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10);}
+function safeText(v,max){return typeof v==="string"?v.slice(0,max):"";}
+function log(message){state.activity.unshift({id:uid(),at:new Date().toISOString(),message:safeText(message,140)});state.activity=state.activity.slice(0,12);}
+function save(){if(!storageWritable){storageOK=false;return false;}try{localStorage.setItem(KEY,JSON.stringify(state));storageOK=true;return true;}catch(e){storageOK=false;storageWritable=false;return false;}}
+function load(){try{const raw=localStorage.getItem(KEY);if(!raw)return;const parsed=JSON.parse(raw);if(!parsed||parsed.schema!=="genesis-omega-demo-v1"||!Array.isArray(parsed.missions)||!Array.isArray(parsed.activity))throw Error("Unsupported local demo data");const validMissions=parsed.missions.every(m=>m&&typeof m.id==="string"&&typeof m.name==="string"&&typeof m.goal==="string"&&typeof m.constraint==="string"&&Array.isArray(m.tasks)&&m.tasks.every(t=>t&&typeof t.id==="string"&&typeof t.label==="string"&&typeof t.done==="boolean"));if(!validMissions)throw Error("Invalid mission records");state={schema:parsed.schema,missions:parsed.missions.slice(0,30),activeId:typeof parsed.activeId==="string"?parsed.activeId:null,activity:parsed.activity.filter(a=>a&&typeof a.message==="string"&&typeof a.at==="string").slice(0,12)};if(state.activeId&&!state.missions.some(m=>m.id===state.activeId))state.activeId=null;}catch(e){storageOK=false;storageWritable=false;announce("Saved demo data could not be read safely. Genesis has paused saving so the existing browser data is not overwritten. Do not reset this workspace until the saved data is recovered.");}}
+function announce(message){$("missionMessage").textContent=message;}
+function active(){return state.missions.find(m=>m.id===state.activeId)||null;}
+function makePlan(type){return (templates[type]||templates.digital).map((label,i)=>({id:uid(),label,done:false,step:i+1}));}
+function readiness(m){const checks=[];const goalWords=m?m.goal.trim().split(/\s+/).filter(Boolean).length:0;checks.push({ok:!!m,title:"Mission defined",detail:m?"A mission record exists.":"Create a mission before starting work."});checks.push({ok:goalWords>=8,title:"Outcome is specific",detail:goalWords>=8?"The goal contains enough detail for an initial plan.":"Add a little more detail: who benefits and what should be possible when finished?"});checks.push({ok:!!(m&&m.constraint.trim()),title:"Constraints considered",detail:m&&m.constraint.trim()?"A constraint or operating limit has been recorded.":"Record budget, device, privacy, accessibility, or timing limits."});checks.push({ok:!!(m&&m.tasks.length>=4),title:"Work is broken into steps",detail:m&&m.tasks.length>=4?"A starter sequence has been prepared.":"Generate a plan so the mission has manageable steps."});return checks;}
+function renderReadiness(){const m=active();const checks=readiness(m);$("readinessOutput").replaceChildren();checks.forEach(c=>{const row=document.createElement("div");row.className="check-row";const icon=document.createElement("span");icon.className="check-icon "+(c.ok?"pass":"pending");icon.textContent=c.ok?"✓":"!";const text=document.createElement("div");const b=document.createElement("b");b.textContent=c.title;const small=document.createElement("small");small.textContent=c.detail;text.append(b,small);row.append(icon,text);$("readinessOutput").append(row);});const count=checks.filter(c=>c.ok).length;$("metricReady").textContent=count+"/4";$("readinessMessage").textContent=m?(count===4?"All four starter checks pass. This is not a security or production approval.":count+" of 4 starter checks pass. Review the suggestions above."):"No mission to check yet.";}
+function renderTasks(m){const list=$("taskList");list.replaceChildren();if(!m){const e=document.createElement("div");e.className="empty-x";e.textContent="Your tasks will appear here after you create a mission.";list.append(e);return;}m.tasks.forEach(task=>{const row=document.createElement("div");row.className="task"+(task.done?" done":"");const cb=document.createElement("input");cb.type="checkbox";cb.id="task-"+task.id;cb.checked=!!task.done;cb.addEventListener("change",()=>{task.done=cb.checked;log((task.done?"Completed: ":"Reopened: ")+task.label);save();render();});const label=document.createElement("label");label.htmlFor=cb.id;label.textContent=task.label;const small=document.createElement("small");small.textContent="STEP "+String(task.step).padStart(2,"0");label.append(small);row.append(cb,label);list.append(row);});}
+function render(){const m=active();const total=state.missions.length;const tasks=state.missions.reduce((n,x)=>n+x.tasks.length,0);const done=state.missions.reduce((n,x)=>n+x.tasks.filter(t=>t.done).length,0);$("metricMissions").textContent=total;$("metricTasks").textContent=tasks;$("metricDone").textContent=tasks?Math.round(done/tasks*100)+"%":"0%";$("activeMissionTitle").textContent=m?m.name:"No active mission yet";$("activeMissionGoal").textContent=m?m.goal:"Create a mission to see its work plan.";$("activeMissionStatus").textContent=m?m.priority==="high"?"High priority":m.priority==="explore"?"Explore first":"Active":"Awaiting mission";const percent=m&&m.tasks.length?Math.round(m.tasks.filter(t=>t.done).length/m.tasks.length*100):0;$("missionProgress").style.width=percent+"%";$("progressText").textContent=m?m.tasks.filter(t=>t.done).length+" of "+m.tasks.length+" tasks complete":"0 of 0 tasks complete";renderTasks(m);const logBox=$("activityLog");logBox.replaceChildren();if(!state.activity.length){const e=document.createElement("div");e.className="empty-x";e.textContent="No activity recorded yet.";logBox.append(e);}else state.activity.forEach(item=>{const card=document.createElement("div");card.className="project-card";const p=document.createElement("p");p.textContent=item.message;const small=document.createElement("p");small.textContent=new Date(item.at).toLocaleString();card.append(p,small);logBox.append(card);});renderReadiness();}
+function createMission(name,type,priority,goal,constraint){const m={id:uid(),name:safeText(name,90),type,priority,goal:safeText(goal,700),constraint:safeText(constraint,240),createdAt:new Date().toISOString(),tasks:makePlan(type)};state.missions.unshift(m);state.missions=state.missions.slice(0,30);state.activeId=m.id;log("Created mission: "+m.name);const ok=save();render();return ok;}
+$("missionForm").addEventListener("submit",e=>{e.preventDefault();const ok=createMission($("missionName").value.trim(),$("missionType").value,$("missionPriority").value,$("missionGoal").value.trim(),$("missionConstraint").value.trim());announce(ok?"Mission created. Your starter plan is ready below.":"Mission created for this session, but browser storage is unavailable. Export your workspace to keep a copy.");$("mission").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});});
+$("sampleMission").addEventListener("click",()=>{const ok=createMission("Build the first Genesis Home Hub demo","hardware","high","Demonstrate one safe, repeatable local device function and show how its status can be viewed in the Genesis interface.","Use existing boards first. No paid services. Verify exact hardware before wiring.");announce(ok?"Sample mission loaded. Try checking off a task and running readiness.":"Sample loaded for this session only; storage is unavailable.");});
+$("runReadiness").addEventListener("click",()=>{renderReadiness();$("readinessMessage").textContent="Readiness scan complete. Rule-based suggestions only; no AI or external systems were contacted.";});
+$("exportData").addEventListener("click",()=>{const payload={format:"Genesis Omega Experience Demo Export",version:1,exportedAt:new Date().toISOString(),data:state};const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="genesis-omega-demo-workspace.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);$("readinessMessage").textContent="Workspace export prepared. Keep the file somewhere secure under your control.";});
+$("resetData").addEventListener("click",()=>{if(!confirm("Reset the demo workspace saved in this browser? This cannot be undone unless you exported a copy."))return;state={schema:"genesis-omega-demo-v1",missions:[],activeId:null,activity:[]};const ok=save();render();announce(ok?"Demo workspace reset.":"Demo reset for this session, but browser storage could not be updated.");});
+function clock(){const now=new Date();$("localClock").textContent=now.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})+" · "+now.toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit",second:"2-digit"});}
+load();clock();setInterval(clock,1000);render();
+})();
+</script>
+</body>
+</html>
