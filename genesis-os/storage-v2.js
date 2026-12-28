@@ -281,15 +281,30 @@
         throw new Error("Backup is missing a valid Genesis workspace record.");
       }
       const revisionKeys = new Set();
+      const revisionNumbers = new Map();
       for (const revision of backup.payload.revisions) {
         const key = revision?.id + "@" + revision?.revision;
-        if (!revision || !ids.has(revision.id) || !Number.isInteger(revision.revision) || revision.revision < 1 || revisionKeys.has(key)) {
+        if (!revision || !ids.has(revision.id) || !Number.isInteger(revision.revision) || revision.revision < 1 ||
+            revision.schemaVersion !== 1 || typeof revision.recordType !== "string" || !revision.content ||
+            typeof revision.content !== "object" || revisionKeys.has(key)) {
           throw new Error("Backup contains an invalid revision.");
         }
         revisionKeys.add(key);
+        if (!revisionNumbers.has(revision.id)) revisionNumbers.set(revision.id, new Set());
+        revisionNumbers.get(revision.id).add(revision.revision);
       }
       for (const record of backup.payload.records) {
-        if (!revisionKeys.has(record.id + "@" + record.revision)) throw new Error("Backup is missing the current record revision.");
+        const numbers = revisionNumbers.get(record.id) || new Set();
+        if (!revisionKeys.has(record.id + "@" + record.revision) || numbers.size !== record.revision) {
+          throw new Error("Backup is missing a record revision.");
+        }
+        for (let revision = 1; revision <= record.revision; revision++) {
+          if (!numbers.has(revision)) throw new Error("Backup revision history contains a gap.");
+        }
+        const currentRevision = backup.payload.revisions.find(item => item.id === record.id && item.revision === record.revision);
+        if (!currentRevision || canonical(currentRevision.content) !== canonical(record.content) || currentRevision.recordType !== record.recordType) {
+          throw new Error("Current record does not match its latest immutable revision.");
+        }
       }
       for (const snapshot of backup.payload.snapshots) {
         if (!snapshot || typeof snapshot.id !== "string" || !snapshot.id || !snapshot.payload ||
@@ -300,7 +315,9 @@
       const journalIds = new Set();
       for (const event of backup.payload.journal) {
         if (!event || typeof event.id !== "string" || journalIds.has(event.id) || !ids.has(event.recordId) ||
-            !Number.isInteger(event.revision) || event.revision < 1) throw new Error("Backup contains an invalid journal reference.");
+            !Number.isInteger(event.revision) || event.revision < 1 || !revisionKeys.has(event.recordId + "@" + event.revision)) {
+          throw new Error("Backup contains an invalid journal reference.");
+        }
         journalIds.add(event.id);
       }
       return { valid: true, recordCounts: { records: ids.size, revisions: revisionKeys.size, journal: journalIds.size, snapshots: backup.payload.snapshots.length } };
@@ -324,7 +341,8 @@
         const restoredSnapshot = { ...snapshot, id: "restored-" + id(), restoredFrom: snapshot.id };
         snapshots.put(restoredSnapshot, restoredSnapshot.id);
       }
-      const restoreEvent = { id: id(), recordId: backup.payload.records[0]?.id || "workspace", revision: 1, operation: "restore", at: now(), schemaVersion: 1 };
+      const workspaceRecord = backup.payload.records.find(record => record.id === "workspace:main");
+      const restoreEvent = { id: id(), recordId: workspaceRecord.id, revision: workspaceRecord.revision, operation: "restore", at: now(), schemaVersion: 1 };
       if (backup.payload.records.length) journal.put(restoreEvent, restoreEvent.id);
       const nextMeta = { ...meta, workspaceId: backup.workspaceId, restoredAt: now() };
       tx.objectStore("meta").put(nextMeta, "workspace");
