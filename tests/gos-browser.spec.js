@@ -2,13 +2,6 @@ const { test, expect } = require("@playwright/test");
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/index.html");
-  await page.evaluate(() => new Promise((resolve, reject) => {
-    const req = indexedDB.deleteDatabase("GenesisGOS001A");
-    req.onsuccess = resolve;
-    req.onerror = () => reject(req.error);
-    req.onblocked = resolve;
-  }));
-  await page.reload();
 });
 
 test("creates a mission, adapts preferences, tracks tasks, and resumes after reload", async ({ page }) => {
@@ -85,18 +78,20 @@ test("exports and validates a backup before restoring", async ({ page }) => {
     req.onerror = () => reject(req.error);
   }));
   const backup = { format: "GOS-001A backup", version: 1, exportedAt: new Date().toISOString(), state };
-  await page.evaluate(() => indexedDB.deleteDatabase("GenesisGOS001A"));
-  await page.reload();
-  await page.getByRole("button", { name: "Backup & Help" }).click();
-  page.once("dialog", dialog => dialog.accept());
-  await page.locator("#importFile").setInputFiles({
+  const restoreContext = await page.context().browser().newContext();
+  const restorePage = await restoreContext.newPage();
+  await restorePage.goto("/index.html");
+  await restorePage.getByRole("button", { name: "Backup & Help" }).click();
+  restorePage.once("dialog", dialog => dialog.accept());
+  await restorePage.locator("#importFile").setInputFiles({
     name: "gos-backup.json",
     mimeType: "application/json",
     buffer: Buffer.from(JSON.stringify(backup))
   });
-  await expect(page.locator("#backupMessage")).toContainText("restored");
-  await page.getByRole("button", { name: "My Mission" }).click();
-  await expect(page.locator("#missionName")).toHaveText("Backup mission");
+  await expect(restorePage.locator("#backupMessage")).toContainText("restored");
+  await restorePage.getByRole("button", { name: "My Mission" }).click();
+  await expect(restorePage.locator("#missionName")).toHaveText("Backup mission");
+  await restoreContext.close();
 });
 
 test("offline app shell reopens after first secure-origin load", async ({ page, context }) => {
