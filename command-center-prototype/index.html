@@ -95,7 +95,7 @@ $("importFile").addEventListener("change",async e=>{
  try{
   if(file.size>MAX_BACKUP_BYTES)throw new Error("Backup exceeds the 5 MB import limit.");
   const parsed=JSON.parse(await file.text());
-  if(parsed&&parsed.format==="ContribuCore Command Center backup"&&parsed.version!==1)throw new Error("Unsupported backup version.");
+  if(parsed&&Object.prototype.hasOwnProperty.call(parsed,"format")&&(parsed.format!=="ContribuCore Command Center backup"||parsed.version!==1))throw new Error("Unsupported backup format or version.");
   const incoming=validateData(parsed&&parsed.data?parsed.data:parsed);
   const merged=validateData({projects:[...data.projects,...incoming.projects],tasks:[...data.tasks,...incoming.tasks],ideas:[...data.ideas,...incoming.ideas]});
   data=merged;save();render();$("saveState").textContent="Backup validated and merged. Existing records were retained.";
