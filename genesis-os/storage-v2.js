@@ -116,7 +116,11 @@
           journal.push({ id: id(), recordId: envelope.id, revision: 1, operation: "migrate", at: timestamp, schemaVersion: 1 });
         };
         add("profile", "owner", legacy.profile);
-        for (const project of legacy.projects) add("project", project.id, project);
+        for (const project of legacy.projects) {
+          add("project", project.id, project);
+          for (const milestone of project.milestones) add("milestone", project.id + ":" + milestone.id, { projectId: project.id, ...milestone });
+          for (const task of project.tasks) add("task", project.id + ":" + task.id, { projectId: project.id, ...task });
+        }
         for (const idea of legacy.ideas) add("idea", idea.id, idea);
         const legacySnapshot = { id: "legacy-" + workspaceId, kind: "legacy-migration-source", createdAt: timestamp,
           payload: clone(legacy), integrity: { algorithm: "SHA-256", digest: legacyDigest } };
@@ -155,30 +159,68 @@
       await transactionDone(tx);
       return values;
     }
-    async function putRecord(input) {
+    async function putRecords(inputs) {
       ensureOpen();
-      if (!input || typeof input.id !== "string" || !input.id || typeof input.recordType !== "string" || !input.recordType || !input.content || typeof input.content !== "object") {
-        throw new Error("A record needs an ID, type, and object content.");
+      if (!Array.isArray(inputs) || !inputs.length) throw new Error("At least one record is required.");
+      const seen = new Set();
+      for (const input of inputs) {
+        if (!input || typeof input.id !== "string" || !input.id || typeof input.recordType !== "string" || !input.recordType || !input.content || typeof input.content !== "object") {
+          throw new Error("Each record needs an ID, type, and object content.");
+        }
+        if (seen.has(input.id)) throw new Error("A batch cannot contain duplicate record IDs.");
+        seen.add(input.id);
       }
       const tx = db.transaction(["records", "revisions", "journal"], "readwrite");
       const records = tx.objectStore("records");
-      const prior = await requestValue(records.get(input.id));
+      const priorRecords = await Promise.all(inputs.map(input => requestValue(records.get(input.id))));
       const timestamp = now();
-      const revision = prior ? prior.revision + 1 : 1;
-      const envelope = {
-        id: input.id, recordType: input.recordType, schemaVersion: 1,
-        createdAt: prior?.createdAt || timestamp, updatedAt: timestamp, revision,
-        ...(prior ? { supersedesRevision: prior.revision } : {}),
-        content: clone(input.content)
-      };
-      const event = { id: id(), recordId: input.id, revision, operation: prior ? "revise" : "create", at: timestamp, schemaVersion: 1 };
-      records.put(envelope, envelope.id);
-      tx.objectStore("revisions").add(envelope, envelope.id + "@" + revision);
-      tx.objectStore("journal").add(event, event.id);
+      const prepared = [];
+      for (let index = 0; index < inputs.length; index++) {
+        const input = inputs[index];
+        const prior = priorRecords[index];
+        if (prior && prior.recordType !== input.recordType) throw new Error("Record type cannot change for an existing ID.");
+        if (prior && canonical(prior.content) === canonical(input.content)) continue;
+        const revision = prior ? prior.revision + 1 : 1;
+        const envelope = {
+          id: input.id, recordType: input.recordType, schemaVersion: 1,
+          createdAt: prior?.createdAt || timestamp, updatedAt: timestamp, revision,
+          ...(prior ? { supersedesRevision: prior.revision } : {}),
+          content: clone(input.content)
+        };
+        const event = { id: id(), recordId: input.id, revision, operation: prior ? "revise" : "create", at: timestamp, schemaVersion: 1 };
+        records.put(envelope, envelope.id);
+        tx.objectStore("revisions").add(envelope, envelope.id + "@" + revision);
+        tx.objectStore("journal").add(event, event.id);
+        prepared.push(envelope);
+      }
       await transactionDone(tx);
-      const check = await requestValue(db.transaction("records", "readonly").objectStore("records").get(input.id));
-      if (!check || check.revision !== revision) throw new Error("Committed record did not pass read-back verification.");
-      return clone(check);
+      if (prepared.length) {
+        const verifyTx = db.transaction("records", "readonly");
+        const verified = await Promise.all(prepared.map(record => requestValue(verifyTx.objectStore("records").get(record.id))));
+        await transactionDone(verifyTx);
+        if (verified.some((record, index) => !record || record.revision !== prepared[index].revision || canonical(record.content) !== canonical(prepared[index].content))) {
+          throw new Error("Committed records did not pass read-back verification.");
+        }
+      }
+      return prepared.map(clone);
+    }
+    async function putRecord(input) {
+      const saved = await putRecords([input]);
+      return saved[0] || await getRecord(input.id);
+    }
+    async function saveWorkspace(state) {
+      if (!state || state.schema !== "gos001a.v1" || !state.profile || !Array.isArray(state.projects) || !Array.isArray(state.ideas)) {
+        throw new Error("Workspace state is malformed.");
+      }
+      const inputs = [{ id: "workspace:main", recordType: "workspace", content: state },
+        { id: "profile:owner", recordType: "profile", content: state.profile }];
+      for (const project of state.projects) {
+        inputs.push({ id: "project:" + project.id, recordType: "project", content: project });
+        for (const milestone of project.milestones || []) inputs.push({ id: "milestone:" + project.id + ":" + milestone.id, recordType: "milestone", content: { projectId: project.id, ...milestone } });
+        for (const task of project.tasks || []) inputs.push({ id: "task:" + project.id + ":" + task.id, recordType: "task", content: { projectId: project.id, ...task } });
+      }
+      for (const idea of state.ideas) inputs.push({ id: "idea:" + idea.id, recordType: "idea", content: idea });
+      return putRecords(inputs);
     }
     async function createSnapshot(kind = "manual") {
       ensureOpen();
@@ -296,7 +338,7 @@
       return { restored: true, preRestoreSnapshotId: preRestoreSnapshot.id, counts: { records: afterRecords.length, revisions: afterRevisions.length, journal: afterJournal.length, snapshots: afterSnapshots.length } };
     }
     return {
-      meta: clone(meta), putRecord, createSnapshot, exportBackup, verifyBackup, restoreBackup,
+      meta: clone(meta), putRecord, putRecords, saveWorkspace, createSnapshot, exportBackup, verifyBackup, restoreBackup,
       getRecord: async recordId => { ensureOpen(); const tx = db.transaction("records", "readonly"); const value = await requestValue(tx.objectStore("records").get(recordId)); await transactionDone(tx); return value ? clone(value) : null; },
       getRecords: () => readAll("records"), getRevisions: () => readAll("revisions"),
       getJournal: () => readAll("journal"), getSnapshots: () => readAll("snapshots"),
