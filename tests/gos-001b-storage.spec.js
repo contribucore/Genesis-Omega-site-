@@ -75,7 +75,7 @@ test("stores immutable revisions and their journal entries together", async ({ p
     const journal = await repo.getJournal();
     const result = { current: records.find(x => x.id === "project:revision-test"),
       history: revisions.filter(x => x.id === "project:revision-test").sort((a,b) => a.revision-b.revision),
-      events: journal.filter(x => x.recordId === "project:revision-test") };
+      events: journal.filter(x => x.recordId === "project:revision-test").sort((a,b) => a.revision-b.revision) };
     repo.close();
     return result;
   });
@@ -114,7 +114,7 @@ test("atomically persists workspace, profile, projects, milestones, tasks, and i
       taskRevision: records.find(record => record.id === taskId).revision,
       projectRevision: records.find(record => record.id === projectId).revision,
       taskHistory: revisions.filter(record => record.id === taskId).map(record => record.content.status),
-      taskJournal: journal.filter(event => event.recordId === taskId).map(event => event.operation),
+      taskJournal: journal.filter(event => event.recordId === taskId).sort((a,b) => a.revision-b.revision).map(event => event.operation),
       firstTaskRevision: task.revision
     };
     repo.close();
