@@ -1,4 +1,4 @@
-project_id = "genesis-omega"
+project_id = "genesis-omega-private"
 
 [api]
 enabled = true
