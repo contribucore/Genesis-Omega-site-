@@ -73,7 +73,7 @@ function load(){
  try{
   const raw=localStorage.getItem(KEY);if(!raw)return;
   const parsed=JSON.parse(raw);
-  if(parsed.schema==="goc001-backup-v1"){const migrated=validateData(parsed);if(persist(migrated)){state=migrated;setMessage("Older local records were safely upgraded to the current format.");}else{state=migrated;setMessage("Older records were read, but the upgraded copy could not be saved. Export a backup before continuing.",true);}return;}
+  if(parsed.schema==="goc001-backup-v1"){const migrated=upgradeLegacy(parsed);if(persist(migrated)){state=migrated;setMessage("Older local records were safely upgraded to the current format.");}else{state=migrated;setMessage("Older records were read, but the upgraded copy could not be saved. Export a backup before continuing.",true);}return;}
   state=validateData(parsed);
  }catch(err){storageAvailable=false;state=blank();setMessage("Saved browser data could not be validated or read. It has not been cleared. Do not reset site data. If you have a backup, use Recovery to inspect it.",true);}
 }
