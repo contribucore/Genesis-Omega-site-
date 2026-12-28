@@ -1,0 +1,257 @@
+/* GOS-001B durable local repository.
+ * Local-only prototype. SHA-256 is corruption detection, not authenticity or encryption.
+ * The GOS-001A database is read-only during migration and is never deleted or upgraded.
+ */
+(function (root) {
+  "use strict";
+  const DB_NAME = "GenesisGOS001B";
+  const DB_VERSION = 1;
+  const LEGACY_DB = "GenesisGOS001A";
+  const LEGACY_STORE = "workspace";
+  const LEGACY_KEY = "gos001a_workspace_v1";
+  const MAX_BACKUP_BYTES = 2 * 1024 * 1024;
+  const clone = value => structuredClone(value);
+  const now = () => new Date().toISOString();
+  const id = () => root.crypto?.randomUUID?.() || ("gos-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2));
+  const requestValue = request => new Promise((resolve, reject) => {
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error || new Error("IndexedDB request failed"));
+  });
+  const transactionDone = tx => new Promise((resolve, reject) => {
+    tx.oncomplete = () => resolve();
+    tx.onabort = () => reject(tx.error || new Error("IndexedDB transaction aborted"));
+    tx.onerror = () => reject(tx.error || new Error("IndexedDB transaction failed"));
+  });
+  function canonical(value) {
+    if (Array.isArray(value)) return "[" + value.map(canonical).join(",") + "]";
+    if (value && typeof value === "object") {
+      return "{" + Object.keys(value).sort().map(key => JSON.stringify(key) + ":" + canonical(value[key])).join(",") + "}";
+    }
+    return JSON.stringify(value);
+  }
+  async function digest(value) {
+    if (!root.crypto?.subtle) throw new Error("SHA-256 is unavailable in this browser context.");
+    const bytes = new TextEncoder().encode(canonical(value));
+    const hash = await root.crypto.subtle.digest("SHA-256", bytes);
+    return Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, "0")).join("");
+  }
+  function validateLegacy(state) {
+    if (!state || state.schema !== "gos001a.v1" || !state.profile ||
+        !Array.isArray(state.projects) || !Array.isArray(state.ideas) || !Array.isArray(state.events)) {
+      throw new Error("Legacy workspace is malformed or uses an unsupported schema.");
+    }
+    if (state.projects.length > 200 || state.ideas.length > 500 || state.events.length > 100) {
+      throw new Error("Legacy workspace exceeds migration limits.");
+    }
+    return state;
+  }
+  function openDatabase() {
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open(DB_NAME, DB_VERSION);
+      request.onupgradeneeded = () => {
+        const db = request.result;
+        for (const store of ["meta", "records", "revisions", "journal", "snapshots"]) {
+          if (!db.objectStoreNames.contains(store)) db.createObjectStore(store);
+        }
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error || new Error("GOS-001B database could not open."));
+      request.onblocked = () => reject(new Error("GOS-001B database upgrade is blocked by another tab."));
+    });
+  }
+  async function readLegacyWorkspace() {
+    if (typeof indexedDB.databases === "function") {
+      const names = await indexedDB.databases();
+      if (!names.some(entry => entry.name === LEGACY_DB)) return null;
+    }
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open(LEGACY_DB, 1);
+      let missing = false;
+      request.onupgradeneeded = () => {
+        missing = true;
+        request.transaction.abort();
+      };
+      request.onsuccess = () => {
+        const db = request.result;
+        if (missing || !db.objectStoreNames.contains(LEGACY_STORE)) {
+          db.close();
+          resolve(null);
+          return;
+        }
+        const tx = db.transaction(LEGACY_STORE, "readonly");
+        const get = tx.objectStore(LEGACY_STORE).get(LEGACY_KEY);
+        get.onsuccess = () => { const value = get.result; db.close(); resolve(value ?? null); };
+        get.onerror = () => { db.close(); reject(get.error || new Error("Legacy workspace read failed.")); };
+      };
+      request.onerror = () => {
+        if (missing || request.error?.name === "AbortError") resolve(null);
+        else reject(request.error || new Error("Legacy database could not be read."));
+      };
+    });
+  }
+  function makeEnvelope(recordType, recordId, content, timestamp) {
+    return { id: recordId, recordType, schemaVersion: 1, createdAt: timestamp, updatedAt: timestamp, revision: 1, content: clone(content) };
+  }
+  async function open() {
+    const db = await openDatabase();
+    let legacy;
+    try { legacy = await readLegacyWorkspace(); }
+    catch (error) { db.close(); throw error; }
+    const tx = db.transaction(["meta", "records", "revisions", "journal", "snapshots"], "readwrite");
+    const metaStore = tx.objectStore("meta");
+    const existing = await requestValue(metaStore.get("workspace"));
+    if (!existing) {
+      const timestamp = now();
+      const workspaceId = id();
+      const records = [];
+      const revisions = [];
+      const journal = [];
+      if (legacy !== null) {
+        validateLegacy(legacy);
+        const add = (type, sourceId, content) => {
+          const envelope = makeEnvelope(type, type + ":" + sourceId, content, timestamp);
+          records.push(envelope);
+          revisions.push(envelope);
+          journal.push({ id: id(), recordId: envelope.id, revision: 1, operation: "migrate", at: timestamp, schemaVersion: 1 });
+        };
+        add("profile", "owner", legacy.profile);
+        for (const project of legacy.projects) add("project", project.id, project);
+        for (const idea of legacy.ideas) add("idea", idea.id, idea);
+        const legacySnapshot = { id: "legacy-" + workspaceId, kind: "legacy-migration-source", createdAt: timestamp, payload: clone(legacy) };
+        tx.objectStore("snapshots").put(legacySnapshot, legacySnapshot.id);
+      }
+      for (const record of records) tx.objectStore("records").put(record, record.id);
+      for (const revision of revisions) tx.objectStore("revisions").put(revision, revision.id + "@" + revision.revision);
+      for (const event of journal) tx.objectStore("journal").put(event, event.id);
+      metaStore.put({ schemaVersion: 1, workspaceId, createdAt: timestamp, migratedFrom: legacy === null ? null : "gos001a.v1", migrationStatus: legacy === null ? "initialized-empty" : "migrated-and-source-preserved" }, "workspace");
+    }
+    await transactionDone(tx);
+    const meta = await requestValue(db.transaction("meta", "readonly").objectStore("meta").get("workspace"));
+    return createRepository(db, meta);
+  }
+  function createRepository(db, meta) {
+    let closed = false;
+    const ensureOpen = () => { if (closed) throw new Error("Repository is closed."); };
+    async function readAll(storeName) {
+      ensureOpen();
+      const tx = db.transaction(storeName, "readonly");
+      const values = await requestValue(tx.objectStore(storeName).getAll());
+      await transactionDone(tx);
+      return values;
+    }
+    async function putRecord(input) {
+      ensureOpen();
+      if (!input || typeof input.id !== "string" || !input.id || typeof input.recordType !== "string" || !input.recordType || !input.content || typeof input.content !== "object") {
+        throw new Error("A record needs an ID, type, and object content.");
+      }
+      const tx = db.transaction(["records", "revisions", "journal"], "readwrite");
+      const records = tx.objectStore("records");
+      const prior = await requestValue(records.get(input.id));
+      const timestamp = now();
+      const revision = prior ? prior.revision + 1 : 1;
+      const envelope = {
+        id: input.id, recordType: input.recordType, schemaVersion: 1,
+        createdAt: prior?.createdAt || timestamp, updatedAt: timestamp, revision,
+        ...(prior ? { supersedesRevision: prior.revision } : {}),
+        content: clone(input.content)
+      };
+      const event = { id: id(), recordId: input.id, revision, operation: prior ? "revise" : "create", at: timestamp, schemaVersion: 1 };
+      records.put(envelope, envelope.id);
+      tx.objectStore("revisions").add(envelope, envelope.id + "@" + revision);
+      tx.objectStore("journal").add(event, event.id);
+      await transactionDone(tx);
+      const check = await requestValue(db.transaction("records", "readonly").objectStore("records").get(input.id));
+      if (!check || check.revision !== revision) throw new Error("Committed record did not pass read-back verification.");
+      return clone(check);
+    }
+    async function createSnapshot(kind = "manual") {
+      ensureOpen();
+      const [records, revisions, journal] = await Promise.all(["records", "revisions", "journal"].map(readAll));
+      const payload = { workspaceId: meta.workspaceId, records, revisions, journal };
+      const snapshot = { id: id(), kind, createdAt: now(), payload, integrity: { algorithm: "SHA-256", digest: await digest(payload) } };
+      const tx = db.transaction("snapshots", "readwrite");
+      tx.objectStore("snapshots").put(snapshot, snapshot.id);
+      await transactionDone(tx);
+      const saved = await requestValue(db.transaction("snapshots", "readonly").objectStore("snapshots").get(snapshot.id));
+      if (!saved || saved.integrity.digest !== snapshot.integrity.digest) throw new Error("Recovery snapshot read-back verification failed.");
+      return clone(saved);
+    }
+    async function exportBackup() {
+      ensureOpen();
+      const [records, revisions, journal] = await Promise.all(["records", "revisions", "journal"].map(readAll));
+      const payload = { workspaceId: meta.workspaceId, records, revisions, journal };
+      const backup = {
+        format: "GENESIS-GOS-BACKUP", formatVersion: 1, schemaVersion: 1,
+        workspaceId: meta.workspaceId, createdAt: now(),
+        recordCounts: { records: records.length, revisions: revisions.length, journal: journal.length },
+        payload, integrity: { algorithm: "SHA-256", digest: await digest(payload) }
+      };
+      const bytes = new TextEncoder().encode(canonical(backup)).length;
+      if (bytes > MAX_BACKUP_BYTES) throw new Error("Backup exceeds the 2 MB limit.");
+      if (await digest(payload) !== backup.integrity.digest) throw new Error("Backup integrity could not be verified.");
+      return backup;
+    }
+    async function verifyBackup(backup) {
+      if (!backup || backup.format !== "GENESIS-GOS-BACKUP" || backup.formatVersion !== 1 || backup.schemaVersion !== 1 ||
+          !backup.payload || !Array.isArray(backup.payload.records) || !Array.isArray(backup.payload.revisions) || !Array.isArray(backup.payload.journal) ||
+          backup.workspaceId !== backup.payload.workspaceId || backup.integrity?.algorithm !== "SHA-256" ||
+          typeof backup.integrity.digest !== "string") throw new Error("Unsupported or malformed backup.");
+      if (new TextEncoder().encode(canonical(backup)).length > MAX_BACKUP_BYTES) throw new Error("Backup exceeds the 2 MB limit.");
+      if (await digest(backup.payload) !== backup.integrity.digest) throw new Error("Backup integrity check failed.");
+      const ids = new Set();
+      for (const record of backup.payload.records) {
+        if (!record || typeof record.id !== "string" || !record.id || ids.has(record.id) ||
+            !Number.isInteger(record.revision) || record.revision < 1 || !record.content || typeof record.content !== "object") {
+          throw new Error("Backup contains an invalid or duplicate record.");
+        }
+        ids.add(record.id);
+      }
+      const revisionKeys = new Set();
+      for (const revision of backup.payload.revisions) {
+        const key = revision?.id + "@" + revision?.revision;
+        if (!revision || !ids.has(revision.id) || !Number.isInteger(revision.revision) || revision.revision < 1 || revisionKeys.has(key)) {
+          throw new Error("Backup contains an invalid revision.");
+        }
+        revisionKeys.add(key);
+      }
+      for (const record of backup.payload.records) {
+        if (!revisionKeys.has(record.id + "@" + record.revision)) throw new Error("Backup is missing the current record revision.");
+      }
+      const journalIds = new Set();
+      for (const event of backup.payload.journal) {
+        if (!event || typeof event.id !== "string" || journalIds.has(event.id) || !ids.has(event.recordId) ||
+            !Number.isInteger(event.revision) || event.revision < 1) throw new Error("Backup contains an invalid journal reference.");
+        journalIds.add(event.id);
+      }
+      return { valid: true, recordCounts: { records: ids.size, revisions: revisionKeys.size, journal: journalIds.size } };
+    }
+    async function restoreBackup(backup, options = {}) {
+      ensureOpen();
+      if (options.confirmReplace !== true) throw new Error("Restore requires explicit replace confirmation.");
+      const verification = await verifyBackup(backup);
+      const preRestoreSnapshot = await createSnapshot("pre-restore");
+      const tx = db.transaction(["records", "revisions", "journal"], "readwrite");
+      const records = tx.objectStore("records");
+      const revisions = tx.objectStore("revisions");
+      const journal = tx.objectStore("journal");
+      records.clear(); revisions.clear(); journal.clear();
+      for (const record of backup.payload.records) records.put(record, record.id);
+      for (const revision of backup.payload.revisions) revisions.put(revision, revision.id + "@" + revision.revision);
+      for (const event of backup.payload.journal) journal.put(event, event.id);
+      const restoreEvent = { id: id(), recordId: backup.payload.records[0]?.id || "workspace", revision: 1, operation: "restore", at: now(), schemaVersion: 1 };
+      if (backup.payload.records.length) journal.put(restoreEvent, restoreEvent.id);
+      await transactionDone(tx);
+      const [afterRecords, afterRevisions, afterJournal] = await Promise.all(["records", "revisions", "journal"].map(readAll));
+      if (afterRecords.length !== verification.recordCounts.records || afterRevisions.length !== verification.recordCounts.revisions ||
+          afterJournal.length < verification.recordCounts.journal) throw new Error("Restored data failed read-back verification.");
+      return { restored: true, preRestoreSnapshotId: preRestoreSnapshot.id, counts: { records: afterRecords.length, revisions: afterRevisions.length, journal: afterJournal.length } };
+    }
+    return {
+      meta: clone(meta), putRecord, createSnapshot, exportBackup, verifyBackup, restoreBackup,
+      getRecords: () => readAll("records"), getRevisions: () => readAll("revisions"),
+      getJournal: () => readAll("journal"), getSnapshots: () => readAll("snapshots"),
+      close() { if (!closed) { closed = true; db.close(); } }
+    };
+  }
+  root.GenesisGOS001BStorage = { open, canonicalize: canonical, constants: { DB_NAME, DB_VERSION, LEGACY_DB, LEGACY_STORE, LEGACY_KEY, MAX_BACKUP_BYTES } };
+})(globalThis);
