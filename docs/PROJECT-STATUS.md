@@ -1,90 +1,93 @@
 # Project Status and Work Queue
-
 **Last updated:** 2026-12-28  
-**Overall status:** Foundation and initial business portfolio organized. No integrated Genesis Omega product or network is claimed to be complete.
+**Overall status:** Public static website deployed; project foundation and research architecture organized. Genesis Omega is not yet an integrated, secure, production-ready product or network.
 
-## Confirmed repository state
-
+## Confirmed deployment and repository state
 - Repository: `contribucore/Genesis-Omega-site-`
-- Default branch: `main`
-- Visibility: public
-- Project overview, landing page, contributor guide, quick-start guide, architecture, governance, security, roadmap, and status index are present.
-- Product and services catalog added with explicit availability labels.
-- Business portfolio and market-validation assessments added.\n- GENESIS-ECON-001 Hustle Economy operating blueprint, zero-budget launch kit, and public program overview added.
+- Default branch: `main`; repository is public.
+- GitHub Pages deployment workflow run `52236620742`: build and deploy jobs completed successfully.
+- Website deployment workflow is active. The latest run confirms publication by GitHub Pages; route-by-route browser verification is still open.
+- Public pages include the home page, Launchpad, services/products, Hustle Economy, research, Network & Data Lab, roadmap, and contributor information.
+- Command Center is a browser-only prototype using localStorage; no login, backend, AI bridge, or external platform integrations.
+- GON-001 and GON-002 are research/design documents; no Genesis mesh, distributed storage network, or transfer engine is deployed.
 - Do not confuse this repository with the similarly named `contribucore/Gene-Omega-site`.
 
 ## Priority work queue
 
-### P0 — Business readiness and public accuracy
-- [x] Add initial project README and static landing page.
-- [x] Add contributor and quick-start guides.
-- [x] Add architecture, governance, security, and roadmap documents.
-- [x] Add product and services catalog with readiness labels.
-- [x] Add initial commercial portfolio and competitor-screening documents.\n- [x] Add Hustle Economy operating blueprint and zero-budget launch kit.\n- [x] Add public Hustle Economy overview with no guaranteed-income claims.
-- [ ] Verify every public navigation and documentation link.
-- [ ] Review all public files for private data, secrets, unsupported claims, and IP/licensing issues.
-- [ ] Confirm service delivery capacity, scope, terms, and customer contact path before taking orders.
-- [ ] Establish domain, hosting, privacy, and maintenance ownership before public deployment.
-- [ ] Conduct customer interviews and obtain evidence of willingness to pay before setting prices.
-- [ ] Decide whether and how the public site should be hosted; do not enable deployment without owner approval.
+### P0 — Website quality and public accuracy
+- [x] Create project foundation and public landing page.
+- [x] Add Launchpad and public Network & Data Lab page.
+- [x] Add architecture, governance, security, roadmap, and project status documentation.
+- [x] Configure GitHub Pages deployment workflow.
+- [x] Verify latest Pages workflow build and deploy jobs succeeded.
+- [ ] Verify every public navigation, document, external, and asset link.
+- [ ] Test responsive layout, keyboard navigation, screen-reader structure, and mobile Safari.
+- [ ] Review all public files and repository history for secrets, personal data, unsupported claims, and IP/licensing issues.
+- [ ] Verify the live rendered pages and route behavior in a real browser.
+- [ ] Confirm contact path, privacy notice, business ownership, domain/hosting ownership, and maintenance responsibility.
 
-### P1 — First revenue pilot\n- [ ] Confirm the public spelling and identity of the Hussel Academy program.\n- [ ] Confirm primary public website, business contact route, and account ownership.\n- [ ] Prepare the first intake, proposal, approval, delivery, and feedback templates.\n- [ ] Conduct 10 customer discovery conversations before publishing a price.
-- [ ] Define a fixed-scope Business Website Launch offer.
-- [ ] Define Digital Presence Starter scope and exclusions.
-- [ ] Define Workflow & Creator Setup scope and handoff.
-- [ ] Estimate delivery hours, direct costs, revision limits, and gross margin.
-- [ ] Find a small number of pilot customers and record results.
-- [ ] Confirm business contact, invoicing, tax, refund, and support procedures before accepting payment.
+### P1 — Command Center reliability
+- [x] Build Stage 1 browser-only project/task/idea prototype.
+- [ ] Add strict versioned schema validation for every imported record.
+- [ ] Define duplicate-ID handling, import preview, limits, and safe merge/replace behavior.
+- [ ] Add record edit, archive, and delete with confirmation and recovery safeguards.
+- [ ] Add automated tests for storage, export/import, malformed files, duplicates, quota errors, and migration.
+- [ ] Test export and restore on a second device and after browser restart.
+- [ ] Test on iPhone Safari and Chromebook browser.
+- [ ] Specify private backend, authentication, authorization, encryption, audit, and recovery before handling sensitive records.
+- [ ] Build server-side AI/provider adapters only after the security boundary is implemented; never expose provider keys in browser code.
 
-### P2 — First software pilot
-- [ ] Define one Genesis Command Center workflow: intake → tasks → status → human approval → export.
-- [ ] Interview prospective small organizations, creators, and project teams.
-- [ ] Build a small working prototype only after validating the workflow.
-- [ ] Test permissions, export, recovery, accessibility, and repeat usage.
+### P2 — First revenue pilot
+- [ ] Confirm public spelling and identity of the Hussel Academy program.
+- [ ] Confirm primary business contact route and account ownership.
+- [ ] Prepare intake, proposal, approval, delivery, and feedback templates.
+- [ ] Conduct 10 customer discovery conversations before publishing a price.
+- [ ] Define fixed-scope website and digital-presence offers, exclusions, delivery hours, revisions, and costs.
+- [ ] Find pilot customers and record delivery results.
+- [ ] Confirm invoicing, tax, refund, privacy, and support procedures before accepting payment.
 
 ### P3 — Personal Memory System
-- [ ] Specify the first software-only backup/restore workflow.
-- [ ] Confirm iPhone, computer, and storage compatibility boundaries.
+- [ ] Specify first software-only backup/restore workflow.
+- [ ] Confirm iPhone, Chromebook, and storage compatibility.
 - [ ] Define encryption, integrity checks, recovery, and user-controlled export.
-- [ ] Test restore success before making backup reliability claims.
+- [ ] Test restore success before making reliability claims.
 
 ### P4 — Hardware proof of concept
-- [ ] Confirm exact model and markings of the programmed classic ESP32.
-- [ ] Confirm exact model and markings of the ESP32D board.
-- [ ] Inventory available cables, adapters, and jumper wires.
-- [ ] Verify the MPU-6050 breakout identity, voltage, and pinout.
-- [ ] Create a safe wiring plan and one-function-at-a-time test plan.
+- [ ] Confirm exact model and markings of programmed classic ESP32.
+- [ ] Confirm exact model and markings of ESP32D.
+- [ ] Inventory adapters, cables, and jumper wires.
+- [ ] Verify MPU-6050 breakout identity, voltage, and pinout.
+- [ ] Create safe wiring and one-function-at-a-time test plan.
 - [ ] Record firmware source, version, and reproducible test results.
 
-### P5 — Home Hub and network research
-- [ ] Define HWP-001A user requirements, minimum viable functions, cost, and power budget.
+### P5 — Home Hub and network
+- [ ] Define HWP-001A requirements, minimum viable functions, cost, and power budget.
 - [ ] Define local storage, backup, restore, update, and access-control requirements.
-- [ ] Compare Reticulum, LoRa, Meshtastic, and Wi-Fi HaLow against use cases and regulatory constraints.
-- [ ] GON-001: complete Phase 0 requirements, threat model, regulatory review, and candidate protocol comparison.
-- [x] Archive GON-002 distributed information and transfer architecture.
-- [x] Add public Network & Data Lab page and Launchpad/homepage bridges.
-- [ ] GON-002: build a local chunking, manifest, hash-verification, and resumable-transfer proof using synthetic test files.
-- [ ] GON-002: compare IPFS/libp2p with simpler local/LAN transfer before selecting components.
-- [ ] GON-001: plan Phase 1 one-home lab using authorized links; record measured tests before any community or airborne expansion.
-- [ ] GON-001: evaluate satellite/NTN and HAPS as future partner/service layers; no airborne deployment is approved.
+- [ ] Compare Reticulum, LoRa, Meshtastic, and Wi-Fi HaLow against use cases and regulations.
+- [x] Archive GON-001 Genesis Open Network research architecture.
+- [x] Archive GON-002 Distributed Information architecture.
+- [x] Add public Network & Data Lab page and navigation bridges.
+- [ ] GON-002: build local chunking, manifest, hash-verification, and resumable-transfer proof using synthetic files.
+- [ ] GON-002: compare simple LAN/HTTPS transfer with IPFS/libp2p before selecting components.
+- [ ] GON-001: plan a one-home authorized lab and record measured tests.
+- [ ] Evaluate satellite/NTN and HAPS as future partner/service layers; no airborne deployment is approved.
 - [ ] Select a small controlled network experiment only after comparison.
 
 ### P6 — Longer-term research
-- [ ] Specify Living Core wearable use case and validate demand before hardware design freeze.
-- [ ] Research adaptive products, accessible education, and modular toys as separate product programs.
+- [ ] Specify Living Core wearable use case and validate demand before design freeze.
+- [ ] Research adaptive products, accessible education, and modular toys as separate programs.
 - [ ] Keep speculative concepts out of the available-for-sale catalog.
 
-## Known constraints and safeguards
-
+## Safeguards
 - Keep the system affordable and local-first where practical.
 - Avoid vendor lock-in and dependence on a single AI model.
-- Do not put secrets, private family records, or personal health/financial data in this public repository.
+- Never put secrets, private family records, or personal health/financial data in this public repository or the browser-only prototype.
 - Do not assume the two ESP32 boards share pinouts or capabilities.
-- Treat network technologies as candidates until tested.
-- No open-source license has been selected; do not add a license file without an explicit decision.
+- Use only authorized networks and radio operations.
+- Treat technologies as candidates until tested.
+- No open-source license has been selected; do not add one without an explicit decision.
 - Contributors do not automatically receive ownership of ContribuCore IP.
-- No product should be marked available until scope, price, fulfillment, support, and validation are real.
+- Do not mark a product available until scope, price, fulfillment, support, and validation are real.
 
-## Status update rule
-
-Move an item to tested or verified only after recording the test method, environment, observed result, and evidence. If blocked, name the missing dependency. Keep old decisions and research traceable rather than silently replacing them.
+## Status rule
+"Documented" means the design or page exists. "Built" means code or hardware exists. "Tested" requires a recorded test method, environment, observed result, and evidence. "Verified" requires independent confirmation appropriate to the risk. Preserve originals and trace revisions; never silently overwrite history.
