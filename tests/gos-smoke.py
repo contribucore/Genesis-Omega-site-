@@ -42,7 +42,7 @@ assert "gentle" in html and "focused" in html and "flexible" in html, "Adaptive 
 assert "simple" in html and "standard" in html and "advanced" in html, "Interface modes are missing"
 assert "Replace this local prototype workspace" in html, "Import replacement confirmation is missing"
 assert "durableSnapshot" in html, "Last-known-good workspace recovery is missing"
-for marker in ["synthetic storage quota failure", "runs automated accessibility checks", "narrow mobile viewport", "keyboard users can reach", "browser storage is unavailable", "unreadable saved workspace"]:
+for marker in ["Synthetic storage quota failure", "runs automated accessibility checks", "narrow mobile viewport", "keyboard users can reach", "browser storage is unavailable", "unreadable saved workspace"]:
     assert marker in browser_tests, f"Expected browser acceptance test is missing: {marker}"
 assert "../genesis-command-universe/" in p.links, "Command Universe return link is missing"
 assert manifest["start_url"] == "./index.html" and manifest["display"] == "standalone", "PWA manifest is incomplete"
