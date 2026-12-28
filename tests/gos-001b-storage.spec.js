@@ -2,8 +2,8 @@ const { test, expect } = require("@playwright/test");
 const path = require("path");
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("about:blank");
-  await page.addScriptTag({ path: path.resolve(__dirname, "../genesis-os/storage-v2.js") });
+  await page.goto("http://127.0.0.1:4173/");
+  await page.addScriptTag({ url: "http://127.0.0.1:4173/genesis-os/storage-v2.js" });
 });
 
 async function createLegacyWorkspace(page) {
