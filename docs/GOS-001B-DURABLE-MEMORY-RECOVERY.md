@@ -198,7 +198,7 @@ Implemented on this branch (not yet independently verified):
 
 Not yet verified / not yet complete:
 
-- The latest GOS-001B CI run must pass on the exact final branch head. Run #48 passed structural smoke checks but failed three browser assertions (backup-status wording, failure-injection timing, and corruption-test setup). Fixes and additional tests were committed afterward; those changes still require a fresh passing run.
+- The latest GOS-001B CI run must pass on the exact final branch head. Run #55 passed structural smoke checks and 17 browser tests but failed two journal-order assertions: IndexedDB returns records in key order, not insertion order. The tests now sort journal events by revision; a fresh exact-head run is pending.
 - Migration failure cases (malformed legacy workspace, unknown schema, blocked upgrade) need dedicated tests.
 - Backup validation still needs broader negative tests for duplicate IDs, missing revisions, broken journal references, oversized payloads, and empty workspaces.
 - Recovery snapshots and restored backup contents need additional independent drills.
