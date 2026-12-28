@@ -51,17 +51,34 @@ form{display:grid;gap:10px}label{display:grid;gap:5px;color:var(--muted);font-si
 <script>
 (function(){
 const KEY="cc_command_center_demo_v1";
+const MAX_BACKUP_BYTES=5*1024*1024, MAX_RECORDS=500;
+const DEPARTMENTS=["Executive","Business & Revenue","Marketing & Media","Technology / Genesis","Motion Pictures Studio","Academy & Opportunity","Operations"];
+const PRIORITIES=["High","Normal","Later"];
+const STATUSES=["YELLOW — Needs testing","GREEN — Demonstrated","BLUE — Independently verified","RED — Blocked"];
 const blank=()=>({projects:[],tasks:[],ideas:[]});
-let data=blank();
-try{const saved=localStorage.getItem(KEY);if(saved){const parsed=JSON.parse(saved);if(parsed&&Array.isArray(parsed.projects)&&Array.isArray(parsed.tasks)&&Array.isArray(parsed.ideas))data=parsed;}}catch(e){}
 const $=id=>document.getElementById(id);
+function validText(v,max,required=true){return typeof v==="string"&&v.length<=(max)&&(!required||v.trim().length>0);}
+function validateData(v){
+ if(!v||typeof v!=="object"||Array.isArray(v)||!Array.isArray(v.projects)||!Array.isArray(v.tasks)||!Array.isArray(v.ideas))throw new Error("Backup must contain project, task, and idea arrays.");
+ if(v.projects.length>MAX_RECORDS||v.tasks.length>MAX_RECORDS||v.ideas.length>MAX_RECORDS)throw new Error("Backup exceeds the 500-record limit for a section.");
+ const checkIds=(items,label)=>{const seen=new Set();for(const x of items){if(!x||typeof x!=="object"||Array.isArray(x)||!validText(x.id,80)||seen.has(x.id))throw new Error(label+" contains a missing or duplicate ID.");seen.add(x.id);}return seen;};
+ const pids=checkIds(v.projects,"Projects");checkIds(v.tasks,"Tasks");checkIds(v.ideas,"Ideas");
+ for(const p of v.projects){if(!validText(p.name,100)||!DEPARTMENTS.includes(p.dept)||!validText(p.milestone,160,false)||!validText(p.date,80))throw new Error("A project record has invalid fields.");}
+ for(const t of v.tasks){if(!validText(t.name,160)||!validText(t.project,80,false)||!(t.project===""||pids.has(t.project))||!PRIORITIES.includes(t.priority)||typeof t.done!=="boolean")throw new Error("A task record has invalid fields or an unknown project.");}
+ for(const i of v.ideas){if(!validText(i.text,1200)||!STATUSES.includes(i.status)||!validText(i.date,80))throw new Error("A research record has invalid fields.");}
+ return {projects:v.projects,tasks:v.tasks,ideas:v.ideas};
+}
+let data=blank(),loadWarning="";
+try{const saved=localStorage.getItem(KEY);if(saved){const parsed=JSON.parse(saved);data=validateData(parsed);}}catch(e){loadWarning="Saved browser data did not pass validation. It has not been overwritten. Export/recovery may be needed before continuing.";}
+
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data));$("saveState").textContent="Saved in this browser."; }catch(e){$("saveState").textContent="Local storage unavailable — export your records."; }};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data));$("saveState").textContent="Saved in this browser.";}catch(e){$("saveState").textContent="Local storage unavailable or full — export your records before continuing.";}};
 function render(){
 $("projectCount").textContent=data.projects.length;
 $("taskCount").textContent=data.tasks.filter(t=>!t.done).length;
 $("ideaCount").textContent=data.ideas.length;
 $("connectedCount").textContent="0";
+if(loadWarning)$("saveState").textContent=loadWarning;
 $("projectList").innerHTML=data.projects.length?data.projects.map(p=>'<div class="item"><strong>'+esc(p.name)+'</strong><small>'+esc(p.dept)+' · '+esc(p.date)+'</small><p>'+esc(p.milestone||"No milestone recorded.")+'</p></div>').join(""):'<div class="empty">No projects entered yet.</div>';
 $("taskProject").innerHTML='<option value="">General / unassigned</option>'+data.projects.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join("");
 $("taskList").innerHTML=data.tasks.length?data.tasks.map(t=>'<div class="item"><label style="display:flex;grid-template-columns:auto 1fr;align-items:center;gap:10px"><input type="checkbox" data-task="'+esc(t.id)+'" '+(t.done?'checked':'')+' style="width:auto"><span><strong style="'+(t.done?'text-decoration:line-through;opacity:.65':'')+'">'+esc(t.name)+'</strong><small>'+esc(t.priority)+' · '+esc(data.projects.find(p=>p.id===t.project)?.name||"General")+'</small></span></label></div>').join(""):'<div class="empty">No actions entered yet.</div>';
@@ -72,8 +89,19 @@ const uid=()=>Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8);
 $("projectForm").addEventListener("submit",e=>{e.preventDefault();data.projects.push({id:uid(),name:$("projectName").value.trim(),dept:$("projectDept").value,milestone:$("projectMilestone").value.trim(),date:new Date().toLocaleDateString()});e.target.reset();save();render();});
 $("taskForm").addEventListener("submit",e=>{e.preventDefault();data.tasks.push({id:uid(),name:$("taskName").value.trim(),project:$("taskProject").value,priority:$("taskPriority").value,done:false});e.target.reset();save();render();});
 $("ideaForm").addEventListener("submit",e=>{e.preventDefault();data.ideas.push({id:uid(),text:$("ideaText").value.trim(),status:$("ideaStatus").value,date:new Date().toLocaleDateString()});e.target.reset();save();render();});
-$("exportBtn").addEventListener("click",()=>{const blob=new Blob([JSON.stringify({format:"ContribuCore Command Center backup",version:1,exportedAt:new Date().toISOString(),data},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="contribucore-command-center-backup.json";a.click();URL.revokeObjectURL(url);});
-$("importFile").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{const parsed=JSON.parse(await file.text());const incoming=parsed.data||parsed;if(!Array.isArray(incoming.projects)||!Array.isArray(incoming.tasks)||!Array.isArray(incoming.ideas))throw new Error("Invalid backup");data={projects:[...data.projects,...incoming.projects],tasks:[...data.tasks,...incoming.tasks],ideas:[...data.ideas,...incoming.ideas]};save();render();$("saveState").textContent="Backup imported and merged. Existing records were retained.";}catch(err){alert("Could not import this backup. Existing records were not changed.");}e.target.value="";});
+$("exportBtn").addEventListener("click",()=>{const blob=new Blob([JSON.stringify({format:"ContribuCore Command Center backup",version:1,exportedAt:new Date().toISOString(),data},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="contribucore-command-center-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+$("importFile").addEventListener("change",async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{
+  if(file.size>MAX_BACKUP_BYTES)throw new Error("Backup exceeds the 5 MB import limit.");
+  const parsed=JSON.parse(await file.text());
+  if(parsed&&parsed.format==="ContribuCore Command Center backup"&&parsed.version!==1)throw new Error("Unsupported backup version.");
+  const incoming=validateData(parsed&&parsed.data?parsed.data:parsed);
+  const merged=validateData({projects:[...data.projects,...incoming.projects],tasks:[...data.tasks,...incoming.tasks],ideas:[...data.ideas,...incoming.ideas]});
+  data=merged;save();render();$("saveState").textContent="Backup validated and merged. Existing records were retained.";
+ }catch(err){$("saveState").textContent="Import rejected: "+(err&&err.message?err.message:"invalid backup")+". Existing records were not changed.";}
+ e.target.value="";
+});
 render();
 })();
 </script>
