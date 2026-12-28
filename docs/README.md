@@ -4,6 +4,8 @@ This folder contains the working documentation for Genesis Omega.
 
 | Area | Purpose |
 |---|---|
+| [Business assessment](business/product-portfolio.md) | Product portfolio, commercial priorities, readiness, and go/no-go gates |
+| [Market validation](business/market-validation.md) | Competitor landscape, customer discovery, and pilot evidence |
 | [Architecture](architecture/overview.md) | Conceptual system layers and component boundaries |
 | [Governance](governance/change-control.md) | Preservation, approvals, decisions, and change control |
 | [Security](security/data-handling.md) | Safe development and data handling |
@@ -14,7 +16,8 @@ This folder contains the working documentation for Genesis Omega.
 ## Repository map
 
 - `README.md` — project entry point and principles.
-- `index.html` — static public landing page.
+- `index.html` — public project homepage.
+- `products.html` — product and service portfolio with honest readiness labels.
 - `CONTRIBUTING.md` — contributor onboarding and review expectations.
 - `docs/` — project documentation and work tracking.
 
