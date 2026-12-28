@@ -186,6 +186,13 @@ Use Simple, Standard, and Advanced modes. Simple mode hides unnecessary implemen
 12. The same workflow remains usable in Simple mode on mobile and with assistive technology.
 13. If the background coordinator is offline, Genesis reports that honestly and does not claim it has been monitoring.
 
+## Implementation progress (2026-12-28)
+
+- **BLUE — prototype code added, validation pending:** the existing local Taskmaster now has a manual "Genesis readiness check" that inspects its saved job/task/approval/blocker records and surfaces common gaps in plain language.
+- The check is rule-based and runs only when the user presses the button. It does not call an AI model, connect external services, run continuously, or modify records.
+- **Not implemented yet:** persistent background coordinator, scheduled/event-driven monitoring, Dot integration, authenticated ecosystem bridges, shared readiness records, and automated preparation across modules.
+- Automated workflow runs were not returned for the prototype commit at the time of this update. Do not mark the feature GREEN until browser behavior, mobile/accessibility, backup compatibility, and security boundaries are tested.
+
 ## 13. First implementation job
 
 **Job ID:** GEN-READY-001  
