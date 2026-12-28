@@ -13,6 +13,10 @@ This index is additive. Preserve originals and prior revisions; do not overwrite
 - [Owner Approval](templates/GENESIS-APPROVAL-RECORD-TEMPLATE.md)
 - [Completion Report](templates/GENESIS-COMPLETION-REPORT-TEMPLATE.md)
 
+## Continuity and recovery
+- [Genesis Continuity & Recovery Guide](GENESIS-CONTINUITY-RECOVERY.md)
+- [Recovery Center](../command-center-prototype/recovery.html)
+
 ## Command Center
 - [Command Center prototype](../command-center-prototype/index.html)
 - [Genesis Taskmaster workspace](../command-center-prototype/taskmaster.html)
