@@ -15,7 +15,7 @@ STORAGE_MODULE = ROOT / "genesis-os" / "storage-v2.js"
 MANIFEST = ROOT / "genesis-os" / "manifest.webmanifest"
 html = APP.read_text(encoding="utf-8")
 sw = SW.read_text(encoding="utf-8")
-browser_tests = "\\n".join(path.read_text(encoding="utf-8") for path in BROWSER_TESTS)
+browser_tests = "\n".join(path.read_text(encoding="utf-8") for path in BROWSER_TESTS)
 storage_module = STORAGE_MODULE.read_text(encoding="utf-8")
 manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
 
