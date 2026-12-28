@@ -87,6 +87,103 @@ test("stores immutable revisions and their journal entries together", async ({ p
   expect(result.events.map(x => x.operation)).toEqual(["create", "revise"]);
 });
 
+test("atomically persists workspace, profile, projects, milestones, tasks, and ideas", async ({ page }) => {
+  const result = await page.evaluate(async () => {
+    const repo = await GenesisGOS001BStorage.open();
+    const state = {
+      schema: "gos001a.v1",
+      profile: { guidance: "adaptive", pace: "steady", interfaceMode: "adaptive", textSize: "normal", contrastMode: "normal", motionMode: "system" },
+      projects: [{ id: "domain-project", name: "Domain test", outcome: "Persist each domain record", status: "active",
+        milestones: [{ id: "m1", title: "First milestone", status: "open" }],
+        tasks: [{ id: "t1", title: "First task", description: "Test atomic save", status: "ready", milestoneIndex: 0 }] }],
+      ideas: [{ id: "idea-1", title: "Separate idea", note: "Keep this too", createdAt: "2026-12-28T00:00:00.000Z" }],
+      events: []
+    };
+    await repo.saveWorkspace(state);
+    const first = await repo.getRecords();
+    const taskId = "task:domain-project:t1";
+    const projectId = "project:domain-project";
+    const task = first.find(record => record.id === taskId);
+    state.projects[0].tasks[0].status = "doing";
+    await repo.saveWorkspace(state);
+    const records = await repo.getRecords();
+    const revisions = await repo.getRevisions();
+    const journal = await repo.getJournal();
+    const result = {
+      types: [...new Set(records.map(record => record.recordType))].sort(),
+      taskRevision: records.find(record => record.id === taskId).revision,
+      projectRevision: records.find(record => record.id === projectId).revision,
+      taskHistory: revisions.filter(record => record.id === taskId).map(record => record.content.status),
+      taskJournal: journal.filter(event => event.recordId === taskId).map(event => event.operation),
+      firstTaskRevision: task.revision
+    };
+    repo.close();
+    return result;
+  });
+  expect(result.types).toEqual(["idea", "milestone", "profile", "project", "task", "workspace"]);
+  expect(result.taskRevision).toBe(2);
+  expect(result.projectRevision).toBe(1);
+  expect(result.firstTaskRevision).toBe(1);
+  expect(result.taskHistory).toEqual(["ready", "doing"]);
+  expect(result.taskJournal).toEqual(["create", "revise"]);
+});
+
+test("rejects malformed legacy workspace without changing its source", async ({ page }) => {
+  const result = await page.evaluate(async () => {
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open("GenesisGOS001A", 1);
+      request.onupgradeneeded = () => request.result.createObjectStore("workspace");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const malformed = { schema: "unknown.legacy.schema", profile: {}, projects: [], ideas: [], events: [] };
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction("workspace", "readwrite");
+      tx.objectStore("workspace").put(malformed, "gos001a_workspace_v1");
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+    });
+    db.close();
+    let rejected = false;
+    try { await GenesisGOS001BStorage.open(); } catch (_) { rejected = true; }
+    const check = await new Promise((resolve, reject) => {
+      const request = indexedDB.open("GenesisGOS001A", 1);
+      request.onsuccess = () => {
+        const source = request.result;
+        const get = source.transaction("workspace", "readonly").objectStore("workspace").get("gos001a_workspace_v1");
+        get.onsuccess = () => { const value = get.result; source.close(); resolve(value); };
+        get.onerror = () => reject(get.error);
+      };
+      request.onerror = () => reject(request.error);
+    });
+    return { rejected, sourceSchema: check.schema };
+  });
+  expect(result.rejected).toBeTruthy();
+  expect(result.sourceSchema).toBe("unknown.legacy.schema");
+});
+
+test("rejects backups with missing revision history even when the digest is recomputed", async ({ page }) => {
+  const result = await page.evaluate(async () => {
+    const repo = await GenesisGOS001BStorage.open();
+    await repo.saveWorkspace({
+      schema: "gos001a.v1",
+      profile: { guidance: "adaptive", pace: "steady", interfaceMode: "adaptive", textSize: "normal", contrastMode: "normal", motionMode: "system" },
+      projects: [], ideas: [], events: []
+    });
+    const backup = await repo.exportBackup();
+    backup.payload.revisions = backup.payload.revisions.filter(revision => !(revision.id === "workspace:main" && revision.revision === 1));
+    backup.recordCounts.revisions = backup.payload.revisions.length;
+    const bytes = new TextEncoder().encode(GenesisGOS001BStorage.canonicalize(backup.payload));
+    const hash = await crypto.subtle.digest("SHA-256", bytes);
+    backup.integrity.digest = Array.from(new Uint8Array(hash), value => value.toString(16).padStart(2, "0")).join("");
+    let rejected = false;
+    try { await repo.verifyBackup(backup); } catch (_) { rejected = true; }
+    repo.close();
+    return rejected;
+  });
+  expect(result).toBeTruthy();
+});
+
 test("aborted revision transaction does not leave a record or journal fragment", async ({ page }) => {
   const result = await page.evaluate(async () => {
     const repo = await GenesisGOS001BStorage.open();
