@@ -12,7 +12,7 @@
 
 ## What is not yet complete
 
-- No Supabase account or project has been created.
+- A Supabase account or project may have been started during the owner setup session, but its creation and exact project name have not been verified from the repository. Confirm the dashboard state before proceeding.
 - No database migration has been applied to a live project.
 - No AI provider key has been configured; API usage may cost money separately from ChatGPT.
 - The existing Command Center has not yet been connected to authentication or this backend.
