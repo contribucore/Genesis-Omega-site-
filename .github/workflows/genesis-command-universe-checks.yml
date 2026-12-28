@@ -1,4 +1,4 @@
-name: Genesis Command Universe checks
+name: Genesis Command Universe checks # QA recovery validation
 on:
   pull_request:
     branches: [main]
