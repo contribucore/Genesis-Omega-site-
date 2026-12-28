@@ -42,6 +42,7 @@ assert "Replace this local prototype workspace" in html, "Import replacement con
 assert "../genesis-command-universe/" in p.links, "Command Universe return link is missing"
 assert manifest["start_url"] == "./index.html" and manifest["display"] == "standalone", "PWA manifest is incomplete"
 assert 'caches.open(CACHE)' in sw and 'caches.match(req)' in sw, "Offline cache behavior is missing"
+assert 'k.startsWith("gos001a-")' in sw, "Service worker must only clean up its own cache namespace"
 
 scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.S)
 assert len(scripts) == 1, "Expected one application script"
