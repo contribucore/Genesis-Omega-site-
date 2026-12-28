@@ -7,7 +7,7 @@ on:
       - "tests/command-universe-smoke.py"
       - ".github/workflows/genesis-command-universe-checks.yml"
   push:
-    branches: [genesis-command-universe-foundation]
+    branches: [genesis-command-universe-foundation, qa/goc-001-data-recovery]
     paths:
       - "genesis-command-universe/**"
       - "tests/command-universe-smoke.py"
