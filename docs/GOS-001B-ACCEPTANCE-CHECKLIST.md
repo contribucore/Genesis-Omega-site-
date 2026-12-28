@@ -90,9 +90,9 @@ A checkbox is complete only when the implementation exists and the stated test/e
 
 ## CI and release boundaries
 
-- [x] GitHub Actions run #87 passed structural checks and all 29 browser tests on commit `b1cdb686340411b4d6e2a6a3f524cd947b953ced`.
-- [ ] Exact-current-PR-head CI completes successfully after the final documentation update.
-- [x] Run #87 logs reviewed; all 29 browser tests passed.
+- [x] GitHub Actions push run #102 and pull-request run #103 passed structural checks and all 31 browser tests on PR head `1825e60dff16b6d2ea6342076f15c167e5219e9d`.
+- [x] Run #102/#103 logs reviewed; all 31 browser tests passed.
+- [ ] Optional final documentation-only commit CI check; no application code changed after the successful 31-test run.
 - [x] Security/privacy limitations documented.
 - [x] GOS-001A PR #9 remains separately tracked and unmerged.
 - [x] No cloud sync, authentication, encryption claim, paid provider, production deployment, or hardware control added.
