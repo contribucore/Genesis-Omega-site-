@@ -227,3 +227,42 @@ test("keyboard users can reach the skip link and primary navigation", async ({ p
   await expect(page.locator('[data-view="home"]')).toBeFocused();
 });
 
+test("degrades safely when browser storage is unavailable", async ({ browser }) => {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "indexedDB", { value: undefined, configurable: true });
+  });
+  await page.goto("index.html");
+  await expect(page.locator("#saveStatus")).toContainText("Local storage unavailable");
+  await expect(page.locator("#saveStatus")).toContainText("will not persist");
+  await context.close();
+});
+
+test("does not overwrite an unreadable saved workspace during startup", async ({ page }) => {
+  await page.evaluate(() => new Promise((resolve, reject) => {
+    const req = indexedDB.open("GenesisGOS001A", 1);
+    req.onsuccess = () => {
+      const db = req.result;
+      const tx = db.transaction("workspace", "readwrite");
+      tx.objectStore("workspace").put({ schema: "unexpected.corrupt.schema" }, "gos001a_workspace_v1");
+      tx.oncomplete = () => { db.close(); resolve(); };
+      tx.onerror = () => reject(tx.error);
+    };
+    req.onerror = () => reject(req.error);
+  }));
+  await page.reload();
+  await expect(page.locator("#saveStatus")).toContainText("Local storage unavailable");
+  const saved = await page.evaluate(() => new Promise((resolve, reject) => {
+    const req = indexedDB.open("GenesisGOS001A", 1);
+    req.onsuccess = () => {
+      const db = req.result;
+      const get = db.transaction("workspace", "readonly").objectStore("workspace").get("gos001a_workspace_v1");
+      get.onsuccess = () => { db.close(); resolve(get.result); };
+      get.onerror = () => reject(get.error);
+    };
+    req.onerror = () => reject(req.error);
+  }));
+  expect(saved.schema).toBe("unexpected.corrupt.schema");
+});
+
