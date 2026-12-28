@@ -1,4 +1,5 @@
 const { test, expect } = require("@playwright/test");
+const AxeBuilder = require("@axe-core/playwright").default;
 
 test.beforeEach(async ({ page }) => {
   await page.goto("index.html");
@@ -186,3 +187,35 @@ test("restores the last durable workspace when a local write fails", async ({ pa
   await expect(page.locator("#missionName")).toHaveText("Storage failure preservation mission");
   await expect(page.locator('[data-status]').first()).toHaveValue("ready");
 });
+
+test("runs automated accessibility checks across primary views", async ({ page }) => {
+  const views = ["home", "projects", "inbox", "preferences", "recovery"];
+  for (const view of views) {
+    if (view !== "home") await page.getByRole("button", { name: view === "projects" ? "Projects" : view === "inbox" ? "Idea Inbox" : view === "preferences" ? "How I Work" : "Backup & Help" }).click();
+    const results = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+      .analyze();
+    expect(results.violations, `Accessibility violations in ${view}: ${JSON.stringify(results.violations.map(v => ({ id: v.id, impact: v.impact, nodes: v.nodes.map(n => n.target) }))) }`).toEqual([]);
+  }
+});
+
+test("keeps the main views usable at a narrow mobile viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  const buttons = ["Projects", "Idea Inbox", "How I Work", "Backup & Help"];
+  for (const name of buttons) {
+    await page.getByRole("button", { name }).click();
+    const dimensions = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth
+    }));
+    expect(dimensions.content, `Horizontal overflow in view ${name}: ${JSON.stringify(dimensions)}`).toBeLessThanOrEqual(dimensions.viewport);
+  }
+});
+
+test("keyboard users can reach the skip link and primary navigation", async ({ page }) => {
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Skip to main content" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.locator('[data-view="home"]')).toBeFocused();
+});
+
