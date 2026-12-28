@@ -71,5 +71,5 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Test deployed pages and key interactions
         env:
-          SITE_URL: https://contribucore.github.io/Genesis-Omega-site/
+          SITE_URL: https://contribucore.github.io/Genesis-Omega-site-/
         run: npx playwright test tests/site.spec.js --reporter=line
