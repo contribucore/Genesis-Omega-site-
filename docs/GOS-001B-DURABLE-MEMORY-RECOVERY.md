@@ -3,7 +3,7 @@
 **Parent:** GOS-001 / Genesis Operating System  
 **Build branch:** `gos-001b/durable-memory-recovery-foundation`  
 **Starting point:** GOS-001A adaptive lifecycle branch  
-**Status:** YELLOW — approved scope and engineering contract; implementation and verification pending  
+**Status:** YELLOW — first durable-storage vertical slice implemented; automated verification and remaining recovery gates pending  
 **Release boundary:** local-only prototype; no cloud sync, identity service, encryption claim, paid provider, or production deployment.
 
 ## 1. Mission
@@ -181,8 +181,29 @@ A green result must identify exact commit, test command, environment, expected/a
 9. Run CI; inspect logs; fix failures.
 10. Update acceptance evidence and propose the next release only after gates pass.
 
-## 13. Current evidence
+## 13. Current implementation and evidence
 
-- GOS-001A branch contains an IndexedDB workspace, input validation, version-1 backup, last-known-good in-memory snapshot, and browser tests.
-- The GOS-001A latest-head CI run and manual device tests remain outstanding as of this branch creation.
-- GOS-001B is a new isolated draft branch. It has not changed GOS-001A, any other branch, or any open pull request.
+Implemented on this branch (not yet independently verified):
+
+- genesis-os/storage-v2.js provides a separate versioned IndexedDB database with meta, records, revisions, journal, and snapshots stores.
+- The original GOS-001A database is read as a migration source only. The migration does not upgrade or delete it; it preserves a digest-checked legacy source snapshot in GOS-001B.
+- The application uses a canonical workspace:main record plus separate profile, project, milestone, task, and idea records.
+- Workspace and domain-record changes are submitted as one IndexedDB transaction. A journal event and immutable revision are written for each changed record; unchanged domain records do not receive unnecessary revisions.
+- Writes are reported saved only after transaction completion and read-back verification.
+- Manual snapshots and backup exports use deterministic canonical JSON and SHA-256 integrity checks. Backup payloads include records, revisions, journal entries, and recovery snapshots.
+- Restore validates the complete backup, requires explicit replacement confirmation, creates a pre-restore snapshot, applies changes in one transaction, and compares restored records/revisions/journal entries on read-back.
+- The application continues to accept the earlier GOS-001A version-1 backup format by creating a pre-import snapshot and a new workspace revision.
+- The service worker precaches the local storage module for offline app-shell use.
+- Browser acceptance tests cover migration/source preservation, immutable revisions, interrupted writes, backup tampering, and pre-restore snapshots.
+
+Not yet verified / not yet complete:
+
+- The latest GOS-001B CI run must pass on the exact final branch head. Earlier CI attempts exposed test-environment and stale-assertion issues; those have been corrected and rerun.
+- Migration failure cases (malformed legacy workspace, unknown schema, blocked upgrade) need dedicated tests.
+- Backup validation still needs broader negative tests for duplicate IDs, missing revisions, broken journal references, oversized payloads, and empty workspaces.
+- Recovery snapshots and restored backup contents need additional independent drills.
+- iPhone Safari and Chromebook Chrome manual checks, offline reload, storage quota behavior, and assistive-technology review remain outstanding.
+- GOS-001A PR #9 remains separate, draft, and unmerged. Its latest-head CI and manual device validation remain outstanding.
+- This is still a local prototype, not an encrypted vault, sync service, multi-user system, or production release.
+
+GOS-001B remains isolated from GOS-001A and other open pull requests. No merge, deployment, or public release is authorized by this implementation work.
