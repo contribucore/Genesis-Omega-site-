@@ -45,7 +45,7 @@ assert "simple" in html and "standard" in html and "advanced" in html, "Interfac
 assert "pre-restore recovery snapshot" in html, "Import replacement confirmation is missing"
 assert "durableSnapshot" in html, "Last-known-good workspace recovery is missing"
 assert "GenesisGOS001BStorage.open()" in html, "Mission Control is not using the GOS-001B repository"
-assert "repository.putRecord" in html, "Workspace revisions are not persisted through the repository"
+assert "repository.saveWorkspace(state)" in html, "Workspace revisions are not persisted through the repository"
 assert "GenesisGOS001BStorage" in storage_module, "GOS-001B repository module is missing"
 assert "legacy-migration-source" in storage_module, "GOS-001A migration source preservation is missing"
 assert "supersedesRevision" in storage_module and "journal" in storage_module, "Revision history or mutation journal is missing"
