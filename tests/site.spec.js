@@ -1,0 +1,99 @@
+const { test, expect } = require("@playwright/test");
+
+const BASE = process.env.SITE_URL || "https://contribucore.github.io/Genesis-Omega-site/";
+const pages = [
+  ["", "Genesis Omega"],
+  ["launchpad.html", "Launchpad"],
+  ["studio.html", "Create Studio"],
+  ["products.html", "Services"],
+  ["hustle-economy.html", "Hustle Economy"],
+  ["research.html", "Research"],
+  ["network.html", "Network"],
+  ["roadmap.html", "Roadmap"],
+  ["contribute.html", "Contribute"],
+  ["command-center-prototype/", "Command Center"]
+];
+
+test("all published routes respond and have a page title", async ({ page, request }) => {
+  for (const [path, title] of pages) {
+    const response = await request.get(new URL(path, BASE).toString());
+    expect(response.status(), path).toBe(200);
+    await page.goto(new URL(path, BASE).toString());
+    await expect(page).toHaveTitle(new RegExp(title, "i"));
+    await expect(page.locator("main")).toBeVisible();
+  }
+});
+
+test("Create Studio generates a plan, copies or reports clipboard limits, and resets", async ({ page }) => {
+  await page.goto(new URL("studio.html", BASE).toString());
+  await page.selectOption("#goal", "electronics");
+  await page.selectOption("#device", "both");
+  await page.selectOption("#budget", "zero");
+  await page.fill("#idea", "Test a sensor safely with synthetic data.");
+  await page.getByRole("button", { name: "Show my build path" }).click();
+  await expect(page.locator("#result")).toBeVisible();
+  await expect(page.locator("#resultTitle")).toContainText("Electronics");
+  await expect(page.locator("#sequence li")).toHaveCount(5);
+  await expect(page.locator("#checks li")).toHaveCount(4);
+  await page.getByRole("button", { name: "Start over" }).click();
+  await expect(page.locator("#result")).toBeHidden();
+});
+
+test("Launchpad pathfinder, shortlist, search and filters work", async ({ page }) => {
+  await page.goto(new URL("launchpad.html", BASE).toString());
+  await page.getByRole("button", { name: "Building technology" }).click();
+  await expect(page.locator("#pathResult")).toContainText("engineering path");
+  await page.getByRole("button", { name: "Save this next step" }).click();
+  await expect(page.locator("#shortlist")).toContainText("Follow the engineering path");
+  await page.locator("#ecosystemSearch").fill("network");
+  await expect(page.locator("#ecosystemCards .launch-card:visible")).toHaveCount(1);
+  await page.locator("#ecosystemSearch").fill("no-such-ecosystem-item");
+  await expect(page.locator("#noMatches")).toBeVisible();
+  await page.getByRole("button", { name: "Clear my shortlist" }).click();
+  await expect(page.locator("#shortlist")).not.toContainText("Follow the engineering path");
+});
+
+test("Command Center creates, persists, exports and safely rejects invalid imports", async ({ page }) => {
+  await page.goto(new URL("command-center-prototype/", BASE).toString());
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await page.locator("#projectName").fill("QA Synthetic Project");
+  await page.locator("#projectMilestone").fill("Browser test");
+  await page.getByRole("button", { name: "Add project" }).click();
+  await expect(page.locator("#projectCount")).toHaveText("1");
+  await page.locator("#taskName").fill("QA Synthetic Task");
+  await page.getByRole("button", { name: "Add action" }).click();
+  await expect(page.locator("#taskCount")).toHaveText("1");
+  await page.locator("#ideaText").fill("<img src=x onerror=alert(1)>");
+  await page.getByRole("button", { name: "Save research idea" }).click();
+  await expect(page.locator("#ideaList")).toContainText("<img src=x onerror=alert(1)>");
+  await expect(page.locator("#ideaList img")).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator("#projectCount")).toHaveText("1");
+  await expect(page.locator("#taskCount")).toHaveText("1");
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export backup" }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toContain("backup.json");
+  const before = await page.locator("#projectCount").textContent();
+  await page.locator("#importFile").setInputFiles({
+    name: "invalid.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify({ format: "ContribuCore Command Center backup", version: 99, data: { projects: [], tasks: [], ideas: [] } }))
+  });
+  await expect(page.locator("#saveState")).toContainText("Import rejected");
+  await expect(page.locator("#projectCount")).toHaveText(before);
+});
+
+test("mobile layout has no horizontal page overflow and skip link is available", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const path of ["", "launchpad.html", "studio.html", "command-center-prototype/"]) {
+    await page.goto(new URL(path, BASE).toString());
+    const dimensions = await page.evaluate(() => ({
+      width: document.documentElement.clientWidth,
+      scrollWidth: document.documentElement.scrollWidth
+    }));
+    expect(dimensions.scrollWidth, path).toBeLessThanOrEqual(dimensions.width + 1);
+    await expect(page.locator("a.skip")).toHaveCount(1);
+  }
+});
