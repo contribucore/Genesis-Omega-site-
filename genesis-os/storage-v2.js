@@ -35,15 +35,60 @@
     const hash = await root.crypto.subtle.digest("SHA-256", bytes);
     return Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, "0")).join("");
   }
-  function validateLegacy(state) {
-    if (!state || state.schema !== "gos001a.v1" || !state.profile ||
-        !Array.isArray(state.projects) || !Array.isArray(state.ideas) || !Array.isArray(state.events)) {
-      throw new Error("Legacy workspace is malformed or uses an unsupported schema.");
+  function validateLegacy(x) {
+    if (!x || x.schema !== "gos001a.v1" || !x.profile || !Array.isArray(x.projects) ||
+        !Array.isArray(x.ideas) || !Array.isArray(x.events)) throw new Error("Legacy workspace is malformed or uses an unsupported schema.");
+    if (x.projects.length > 200 || x.ideas.length > 500 || x.events.length > 100) throw new Error("Workspace exceeds record limits.");
+    const allowed = {
+      guidance: ["guided", "balanced", "independent", "adaptive"],
+      pace: ["gentle", "steady", "focused", "flexible"],
+      interfaceMode: ["simple", "standard", "advanced", "adaptive"],
+      textSize: ["normal", "large"], contrastMode: ["normal", "high"], motionMode: ["system", "reduced"]
+    };
+    for (const [key, values] of Object.entries(allowed)) if (!values.includes(x.profile[key])) throw new Error("Invalid workspace preference: " + key);
+    const projectIds = new Set();
+    for (const project of x.projects) {
+      if (!project || typeof project.id !== "string" || !project.id || projectIds.has(project.id) ||
+          typeof project.name !== "string" || !project.name.trim() || project.name.length > 140 ||
+          typeof project.outcome !== "string" || project.outcome.length > 1000 ||
+          !["active", "paused", "complete"].includes(project.status) ||
+          !Array.isArray(project.milestones) || project.milestones.length > 100 ||
+          !Array.isArray(project.tasks) || project.tasks.length > 500) throw new Error("Invalid project record.");
+      projectIds.add(project.id);
+      const milestoneIds = new Set();
+      for (const milestone of project.milestones) {
+        if (!milestone || typeof milestone.id !== "string" || !milestone.id || milestoneIds.has(milestone.id) ||
+            typeof milestone.title !== "string" || !milestone.title.trim() || milestone.title.length > 180 ||
+            !["open", "verified"].includes(milestone.status)) throw new Error("Invalid milestone record.");
+        milestoneIds.add(milestone.id);
+      }
+      const taskIds = new Set();
+      for (const task of project.tasks) {
+        if (!task || typeof task.id !== "string" || !task.id || taskIds.has(task.id) ||
+            typeof task.title !== "string" || !task.title.trim() || task.title.length > 180 ||
+            typeof task.description !== "string" || task.description.length > 500 ||
+            !["ready", "doing", "waiting", "blocked", "review", "verified", "done"].includes(task.status) ||
+            !Number.isInteger(task.milestoneIndex) || task.milestoneIndex < 0 || task.milestoneIndex >= project.milestones.length) {
+          throw new Error("Invalid task record.");
+        }
+        taskIds.add(task.id);
+      }
     }
-    if (state.projects.length > 200 || state.ideas.length > 500 || state.events.length > 100) {
-      throw new Error("Legacy workspace exceeds migration limits.");
+    const ideaIds = new Set();
+    for (const idea of x.ideas) {
+      if (!idea || typeof idea.id !== "string" || !idea.id || ideaIds.has(idea.id) ||
+          typeof idea.title !== "string" || !idea.title.trim() || idea.title.length > 180 ||
+          typeof idea.note !== "string" || idea.note.length > 1000 || typeof idea.createdAt !== "string") {
+        throw new Error("Invalid idea record.");
+      }
+      ideaIds.add(idea.id);
     }
-    return state;
+    if (x.activeProjectId !== null && x.activeProjectId !== undefined && !projectIds.has(x.activeProjectId)) {
+      throw new Error("Active project reference is invalid.");
+    }
+    if (x.events.some(event => !event || typeof event.id !== "string" || typeof event.at !== "string" ||
+        typeof event.message !== "string" || event.message.length > 300)) throw new Error("Invalid activity record.");
+    return x;
   }
   function openDatabase() {
     return new Promise((resolve, reject) => {
@@ -227,9 +272,7 @@
       return saved[0] || await getRecord(input.id);
     }
     async function saveWorkspace(state) {
-      if (!state || state.schema !== "gos001a.v1" || !state.profile || !Array.isArray(state.projects) || !Array.isArray(state.ideas)) {
-        throw new Error("Workspace state is malformed.");
-      }
+      validateLegacy(state);
       const inputs = [{ id: "workspace:main", recordType: "workspace", content: state },
         { id: "profile:owner", recordType: "profile", content: state.profile }];
       for (const project of state.projects) {
@@ -289,9 +332,9 @@
         ids.add(record.id);
       }
       const workspaceRecord = backup.payload.records.find(record => record.id === "workspace:main");
-      if (!workspaceRecord || workspaceRecord.recordType !== "workspace" || workspaceRecord.content.schema !== "gos001a.v1") {
-        throw new Error("Backup is missing a valid Genesis workspace record.");
-      }
+      if (!workspaceRecord || workspaceRecord.recordType !== "workspace") throw new Error("Backup is missing a Genesis workspace record.");
+      try { validateLegacy(workspaceRecord.content); }
+      catch (error) { throw new Error("Backup workspace is invalid: " + error.message); }
       const revisionKeys = new Set();
       const revisionNumbers = new Map();
       for (const revision of backup.payload.revisions) {
