@@ -4,6 +4,7 @@ const BASE = process.env.SITE_URL || "https://contribucore.github.io/Genesis-Ome
 const pages = [
   ["", "Genesis Omega"],
   ["launchpad.html", "Launchpad"],
+  ["experience.html", "Genesis Omega Experience"],
   ["studio.html", "Create Studio"],
   ["products.html", "Services"],
   ["hustle-economy.html", "Hustle Economy"],
@@ -85,9 +86,37 @@ test("Command Center creates, persists, exports and safely rejects invalid impor
   await expect(page.locator("#projectCount")).toHaveText(before);
 });
 
+
+test("Genesis Omega Experience creates a mission, checks readiness, tracks progress, persists and exports", async ({ page }) => {
+  await page.goto(new URL("experience.html", BASE).toString());
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await page.locator("#missionName").fill("Community Home Hub proof");
+  await page.selectOption("#missionType", "hardware");
+  await page.locator("#missionGoal").fill("Demonstrate a safe repeatable local device function with clear status and recovery.");
+  await page.locator("#missionConstraint").fill("Use existing parts first; no paid services; verify board markings.");
+  await page.getByRole("button", { name: "Create mission & plan" }).click();
+  await expect(page.locator("#activeMissionTitle")).toHaveText("Community Home Hub proof");
+  await expect(page.locator("#taskList .task")).toHaveCount(5);
+  await page.getByRole("button", { name: "Run readiness check" }).click();
+  await expect(page.locator("#metricReady")).toHaveText("4/4");
+  await page.locator("#taskList input[type=checkbox]").first().check();
+  await expect(page.locator("#progressText")).toContainText("1 of 5 tasks complete");
+  await page.reload();
+  await expect(page.locator("#activeMissionTitle")).toHaveText("Community Home Hub proof");
+  await expect(page.locator("#progressText")).toContainText("1 of 5 tasks complete");
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export workspace" }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toContain("genesis-omega-demo-workspace.json");
+  page.once("dialog", dialog => dialog.accept());
+  await page.getByRole("button", { name: "Reset demo data" }).click();
+  await expect(page.locator("#activeMissionTitle")).toHaveText("No active mission yet");
+});
+
 test("mobile layout has no horizontal page overflow and skip link is available", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const path of ["", "launchpad.html", "studio.html", "command-center-prototype/"]) {
+  for (const path of ["", "launchpad.html", "experience.html", "studio.html", "command-center-prototype/"]) {
     await page.goto(new URL(path, BASE).toString());
     const dimensions = await page.evaluate(() => ({
       width: document.documentElement.clientWidth,
