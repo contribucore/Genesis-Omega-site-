@@ -1,4 +1,4 @@
-name: Genesis Command Universe checks # QA recovery validation; verify current restore path
+name: Genesis Command Universe checks # QA recovery validation; verify strict record validation
 on:
   pull_request:
     branches: [main]
