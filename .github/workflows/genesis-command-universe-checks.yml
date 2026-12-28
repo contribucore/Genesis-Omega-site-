@@ -1,0 +1,29 @@
+name: Genesis Command Universe checks
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "genesis-command-universe/**"
+      - "tests/command-universe-smoke.py"
+      - ".github/workflows/genesis-command-universe-checks.yml"
+  push:
+    branches: [genesis-command-universe-foundation]
+    paths:
+      - "genesis-command-universe/**"
+      - "tests/command-universe-smoke.py"
+      - ".github/workflows/genesis-command-universe-checks.yml"
+permissions:
+  contents: read
+jobs:
+  smoke-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate local dashboard
+        run: python tests/command-universe-smoke.py
