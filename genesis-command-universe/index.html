@@ -61,7 +61,7 @@ function upgradeLegacy(input){if(!input||typeof input!=="object")throw Error("Le
 function migrateBackup(x){
  if(!x||typeof x!=="object"||Array.isArray(x))throw Error("Backup file must contain a JSON object.");
  if(x.schema==="goc001-backup-v1")return upgradeLegacy(x);
- if(x.format==="Genesis Command Universe Backup"&&x.version===1)return validateData(x.data);
+ if(x.format==="Genesis Command Universe Backup"&&(x.version===1||x.version===BACKUP_VERSION))return x.version===1?upgradeLegacy(x.data):validateData(x.data);
  if(x.schema==="goc001-backup-v2")return validateData(x);
  throw Error("Backup format or version is not supported.");
 }
