@@ -14,7 +14,8 @@ Do not mark a checkbox complete because code exists. Attach exact commit, comman
 - Deterministic backup with SHA-256 digest, record/revision/journal/snapshot payloads, and explicit restore confirmation.
 - Pre-restore snapshot and post-restore read-back comparison.
 - App integration and local service-worker precache.
-- Browser tests added; passing CI on the latest branch head is not yet established.
+- Recovery UI includes manual snapshot creation, a recovery-point selector, explicit restore confirmation, and pre-restore snapshot preservation.
+- 27 Playwright tests passed in GitHub Actions run #79 on code commit a252f2ce65bd2a5401a7ab862199966d2c3020f2. A documentation-only update followed; the updated PR head is scheduled for another CI run.
 
 ## Architecture and data contract
 - [ ] Record envelope and schema version are documented and validated.
