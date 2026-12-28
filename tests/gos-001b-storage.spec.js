@@ -327,6 +327,67 @@ test("restores a selected local recovery snapshot and preserves the pre-restore 
   expect(result.originalPointStillExists).toBeTruthy();
 });
 
+test("refuses an unsupported future metadata schema without overwriting records", async ({ page }) => {
+  const result = await page.evaluate(async () => {
+    const repo = await GenesisGOS001BStorage.open();
+    await repo.saveWorkspace({ schema: "gos001a.v1",
+      profile: { guidance: "adaptive", pace: "steady", interfaceMode: "adaptive", textSize: "normal", contrastMode: "normal", motionMode: "system" },
+      projects: [], ideas: [], events: [] });
+    repo.close();
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open("GenesisGOS001B", 1);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction("meta", "readwrite");
+      const store = tx.objectStore("meta");
+      const get = store.get("workspace");
+      get.onsuccess = () => store.put({ ...get.result, schemaVersion: 99 }, "workspace");
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+    });
+    db.close();
+    let rejected = false;
+    try { await GenesisGOS001BStorage.open(); } catch (_) { rejected = true; }
+    const check = await new Promise((resolve, reject) => {
+      const request = indexedDB.open("GenesisGOS001B", 1);
+      request.onsuccess = () => {
+        const source = request.result;
+        const tx = source.transaction(["meta", "records"], "readonly");
+        const metaRequest = tx.objectStore("meta").get("workspace");
+        const recordRequest = tx.objectStore("records").get("workspace:main");
+        tx.oncomplete = () => { source.close(); resolve({ version: metaRequest.result.schemaVersion, record: recordRequest.result }); };
+        tx.onerror = () => reject(tx.error);
+      };
+      request.onerror = () => reject(request.error);
+    });
+    return { rejected, version: check.version, workspace: check.record.content.schema };
+  });
+  expect(result.rejected).toBeTruthy();
+  expect(result.version).toBe(99);
+  expect(result.workspace).toBe("gos001a.v1");
+});
+
+test("rejects an oversized backup before attempting restore", async ({ page }) => {
+  const rejected = await page.evaluate(async () => {
+    const repo = await GenesisGOS001BStorage.open();
+    await repo.saveWorkspace({ schema: "gos001a.v1",
+      profile: { guidance: "adaptive", pace: "steady", interfaceMode: "adaptive", textSize: "normal", contrastMode: "normal", motionMode: "system" },
+      projects: [], ideas: [], events: [] });
+    const backup = await repo.exportBackup();
+    backup.payload.padding = "x".repeat(2 * 1024 * 1024);
+    const bytes = new TextEncoder().encode(GenesisGOS001BStorage.canonicalize(backup.payload));
+    const hash = await crypto.subtle.digest("SHA-256", bytes);
+    backup.integrity.digest = Array.from(new Uint8Array(hash), value => value.toString(16).padStart(2, "0")).join("");
+    let failed = false;
+    try { await repo.verifyBackup(backup); } catch (error) { failed = /2 MB limit/.test(error.message); }
+    repo.close();
+    return failed;
+  });
+  expect(rejected).toBeTruthy();
+});
+
 test("aborted revision transaction does not leave a record or journal fragment", async ({ page }) => {
   const result = await page.evaluate(async () => {
     const repo = await GenesisGOS001BStorage.open();
