@@ -1,5 +1,6 @@
 name: Genesis Operating System checks
 on:
+  workflow_dispatch:
   pull_request:
     branches: [genesis-command-universe-foundation]
     paths:
