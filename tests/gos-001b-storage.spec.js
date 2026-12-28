@@ -184,6 +184,74 @@ test("rejects backups with missing revision history even when the digest is reco
   expect(result).toBeTruthy();
 });
 
+test("rejects duplicate record IDs even when the backup digest is recomputed", async ({ page }) => {
+  const rejected = await page.evaluate(async () => {
+    const repo = await GenesisGOS001BStorage.open();
+    await repo.saveWorkspace({ schema: "gos001a.v1",
+      profile: { guidance: "adaptive", pace: "steady", interfaceMode: "adaptive", textSize: "normal", contrastMode: "normal", motionMode: "system" },
+      projects: [], ideas: [], events: [] });
+    const backup = await repo.exportBackup();
+    backup.payload.records.push(structuredClone(backup.payload.records[0]));
+    backup.recordCounts.records = backup.payload.records.length;
+    backup.integrity.digest = await (async () => {
+      const bytes = new TextEncoder().encode(GenesisGOS001BStorage.canonicalize(backup.payload));
+      const hash = await crypto.subtle.digest("SHA-256", bytes);
+      return Array.from(new Uint8Array(hash), value => value.toString(16).padStart(2, "0")).join("");
+    })();
+    let failed = false;
+    try { await repo.verifyBackup(backup); } catch (_) { failed = true; }
+    repo.close();
+    return failed;
+  });
+  expect(rejected).toBeTruthy();
+});
+
+test("rejects missing journal events even when the backup digest is recomputed", async ({ page }) => {
+  const rejected = await page.evaluate(async () => {
+    const repo = await GenesisGOS001BStorage.open();
+    await repo.saveWorkspace({ schema: "gos001a.v1",
+      profile: { guidance: "adaptive", pace: "steady", interfaceMode: "adaptive", textSize: "normal", contrastMode: "normal", motionMode: "system" },
+      projects: [], ideas: [], events: [] });
+    const backup = await repo.exportBackup();
+    backup.payload.journal.pop();
+    backup.recordCounts.journal = backup.payload.journal.length;
+    const bytes = new TextEncoder().encode(GenesisGOS001BStorage.canonicalize(backup.payload));
+    const hash = await crypto.subtle.digest("SHA-256", bytes);
+    backup.integrity.digest = Array.from(new Uint8Array(hash), value => value.toString(16).padStart(2, "0")).join("");
+    let failed = false;
+    try { await repo.verifyBackup(backup); } catch (_) { failed = true; }
+    repo.close();
+    return failed;
+  });
+  expect(rejected).toBeTruthy();
+});
+
+test("restores a selected local recovery snapshot and preserves the pre-restore state", async ({ page }) => {
+  const result = await page.evaluate(async () => {
+    const repo = await GenesisGOS001BStorage.open();
+    const original = { schema: "gos001a.v1",
+      profile: { guidance: "adaptive", pace: "steady", interfaceMode: "adaptive", textSize: "normal", contrastMode: "normal", motionMode: "system" },
+      projects: [], ideas: [], events: [] };
+    await repo.saveWorkspace(original);
+    const point = await repo.createSnapshot("manual");
+    const changed = structuredClone(original);
+    changed.profile.pace = "focused";
+    await repo.saveWorkspace(changed);
+    const restored = await repo.restoreSnapshot(point.id, { confirmReplace: true });
+    const workspace = await repo.getRecord("workspace:main");
+    const snapshots = await repo.getSnapshots();
+    const result = { pace: workspace.content.profile.pace, restored: restored.restored,
+      hasPreRestore: snapshots.some(snapshot => snapshot.kind === "pre-restore"),
+      originalPointStillExists: snapshots.some(snapshot => snapshot.id === point.id) };
+    repo.close();
+    return result;
+  });
+  expect(result.restored).toBeTruthy();
+  expect(result.pace).toBe("steady");
+  expect(result.hasPreRestore).toBeTruthy();
+  expect(result.originalPointStillExists).toBeTruthy();
+});
+
 test("aborted revision transaction does not leave a record or journal fragment", async ({ page }) => {
   const result = await page.evaluate(async () => {
     const repo = await GenesisGOS001BStorage.open();
