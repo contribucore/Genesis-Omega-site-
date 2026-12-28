@@ -184,6 +184,81 @@ test("rejects backups with missing revision history even when the digest is reco
   expect(result).toBeTruthy();
 });
 
+test("retries an interrupted legacy migration without changing the original source", async ({ page }) => {
+  await createLegacyWorkspace(page);
+  const result = await page.evaluate(async () => {
+    const originalPut = IDBObjectStore.prototype.put;
+    let interrupted = false;
+    IDBObjectStore.prototype.put = function (...args) {
+      const request = originalPut.apply(this, args);
+      if (this.name === "records" && !interrupted) {
+        interrupted = true;
+        this.transaction.abort();
+      }
+      return request;
+    };
+    let firstAttemptFailed = false;
+    try { await GenesisGOS001BStorage.open(); } catch (_) { firstAttemptFailed = true; }
+    IDBObjectStore.prototype.put = originalPut;
+    const repo = await GenesisGOS001BStorage.open();
+    const workspace = await repo.getRecord("workspace:main");
+    const migratedProject = await repo.getRecord("project:legacy-project-1");
+    const legacyDB = await new Promise((resolve, reject) => {
+      const request = indexedDB.open("GenesisGOS001A", 1);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const original = await new Promise((resolve, reject) => {
+      const request = legacyDB.transaction("workspace", "readonly").objectStore("workspace").get("gos001a_workspace_v1");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    legacyDB.close();
+    const answer = { firstAttemptFailed, migrated: repo.meta.migratedFrom, workspace: workspace.content.schema,
+      project: migratedProject.content.name, sourceStillPresent: original.projects[0].name };
+    repo.close();
+    return answer;
+  });
+  expect(result.firstAttemptFailed).toBeTruthy();
+  expect(result.migrated).toBe("gos001a.v1");
+  expect(result.workspace).toBe("gos001a.v1");
+  expect(result.project).toBe("Preserved mission");
+  expect(result.sourceStillPresent).toBe("Preserved mission");
+});
+
+test("aborted restore leaves the live workspace unchanged and preserves a recovery snapshot", async ({ page }) => {
+  const result = await page.evaluate(async () => {
+    const repo = await GenesisGOS001BStorage.open();
+    const state = pace => ({ schema: "gos001a.v1",
+      profile: { guidance: "adaptive", pace, interfaceMode: "adaptive", textSize: "normal", contrastMode: "normal", motionMode: "system" },
+      projects: [], ideas: [], events: [] });
+    await repo.saveWorkspace(state("focused"));
+    const backup = await repo.exportBackup();
+    await repo.saveWorkspace(state("steady"));
+    const originalPut = IDBObjectStore.prototype.put;
+    let interrupted = false;
+    IDBObjectStore.prototype.put = function (...args) {
+      const request = originalPut.apply(this, args);
+      if (this.name === "records" && !interrupted) {
+        interrupted = true;
+        this.transaction.abort();
+      }
+      return request;
+    };
+    let failed = false;
+    try { await repo.restoreBackup(backup, { confirmReplace: true }); } catch (_) { failed = true; }
+    IDBObjectStore.prototype.put = originalPut;
+    const workspace = await repo.getRecord("workspace:main");
+    const snapshots = await repo.getSnapshots();
+    const answer = { failed, pace: workspace.content.profile.pace, hasPreRestore: snapshots.some(item => item.kind === "pre-restore") };
+    repo.close();
+    return answer;
+  });
+  expect(result.failed).toBeTruthy();
+  expect(result.pace).toBe("steady");
+  expect(result.hasPreRestore).toBeTruthy();
+});
+
 test("rejects duplicate record IDs even when the backup digest is recomputed", async ({ page }) => {
   const rejected = await page.evaluate(async () => {
     const repo = await GenesisGOS001BStorage.open();
