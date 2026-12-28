@@ -97,6 +97,7 @@
     let legacy;
     try { legacy = await readLegacyWorkspace(); }
     catch (error) { db.close(); throw error; }
+    const legacyDigest = legacy === null ? null : await digest(legacy);
     const tx = db.transaction(["meta", "records", "revisions", "journal", "snapshots"], "readwrite");
     const metaStore = tx.objectStore("meta");
     const existing = await requestValue(metaStore.get("workspace"));
@@ -118,7 +119,7 @@
         for (const project of legacy.projects) add("project", project.id, project);
         for (const idea of legacy.ideas) add("idea", idea.id, idea);
         const legacySnapshot = { id: "legacy-" + workspaceId, kind: "legacy-migration-source", createdAt: timestamp,
-          payload: clone(legacy), integrity: { algorithm: "SHA-256", digest: await digest(legacy) } };
+          payload: clone(legacy), integrity: { algorithm: "SHA-256", digest: legacyDigest } };
         tx.objectStore("snapshots").put(legacySnapshot, legacySnapshot.id);
       }
       const initialWorkspace = legacy === null
@@ -279,7 +280,7 @@
       const [afterRecords, afterRevisions, afterJournal, afterSnapshots] = await readMany(["records", "revisions", "journal", "snapshots"]);
       if (afterRecords.length !== verification.recordCounts.records || afterRevisions.length !== verification.recordCounts.revisions ||
           afterJournal.length < verification.recordCounts.journal ||
-          afterSnapshots.length < existingSnapshots.length + verification.recordCounts.snapshots + 1) throw new Error("Restored data failed read-back verification.");
+          afterSnapshots.length < existingSnapshots.length + verification.recordCounts.snapshots) throw new Error("Restored data failed read-back verification.");
       return { restored: true, preRestoreSnapshotId: preRestoreSnapshot.id, counts: { records: afterRecords.length, revisions: afterRevisions.length, journal: afterJournal.length, snapshots: afterSnapshots.length } };
     }
     return {
