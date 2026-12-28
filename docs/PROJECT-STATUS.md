@@ -1,28 +1,54 @@
 # Project Status and Work Queue
 
 **Last updated:** 2026-12-27  
-**Overall status:** Foundation being organized. No integrated Genesis Omega product or network is claimed to be complete.
+**Overall status:** Foundation and initial business portfolio organized. No integrated Genesis Omega product or network is claimed to be complete.
 
 ## Confirmed repository state
 
 - Repository: `contribucore/Genesis-Omega-site-`
 - Default branch: `main`
 - Visibility: public
-- Initial `README.md` committed and read back successfully.
-- Remaining structure is being added as separate, reviewable files.
+- Project overview, landing page, contributor guide, quick-start guide, architecture, governance, security, roadmap, and status index are present.
+- Product and services catalog added with explicit availability labels.
+- Business portfolio and market-validation assessments added.
 - Do not confuse this repository with the similarly named `contribucore/Gene-Omega-site`.
 
 ## Priority work queue
 
-### P0 — Foundation and public readiness
-- [x] Add initial project README.
-- [ ] Add static landing page and confirm links render correctly.
-- [ ] Add contributor and quick-start guides.
-- [ ] Add architecture, governance, security, and roadmap documents.
+### P0 — Business readiness and public accuracy
+- [x] Add initial project README and static landing page.
+- [x] Add contributor and quick-start guides.
+- [x] Add architecture, governance, security, and roadmap documents.
+- [x] Add product and services catalog with readiness labels.
+- [x] Add initial commercial portfolio and competitor-screening documents.
+- [ ] Verify every public navigation and documentation link.
 - [ ] Review all public files for private data, secrets, unsupported claims, and IP/licensing issues.
+- [ ] Confirm service delivery capacity, scope, terms, and customer contact path before taking orders.
+- [ ] Establish domain, hosting, privacy, and maintenance ownership before public deployment.
+- [ ] Conduct customer interviews and obtain evidence of willingness to pay before setting prices.
 - [ ] Decide whether and how the public site should be hosted; do not enable deployment without owner approval.
 
-### P1 — Hardware proof of concept
+### P1 — First revenue pilot
+- [ ] Define a fixed-scope Business Website Launch offer.
+- [ ] Define Digital Presence Starter scope and exclusions.
+- [ ] Define Workflow & Creator Setup scope and handoff.
+- [ ] Estimate delivery hours, direct costs, revision limits, and gross margin.
+- [ ] Find a small number of pilot customers and record results.
+- [ ] Confirm business contact, invoicing, tax, refund, and support procedures before accepting payment.
+
+### P2 — First software pilot
+- [ ] Define one Genesis Command Center workflow: intake → tasks → status → human approval → export.
+- [ ] Interview prospective small organizations, creators, and project teams.
+- [ ] Build a small working prototype only after validating the workflow.
+- [ ] Test permissions, export, recovery, accessibility, and repeat usage.
+
+### P3 — Personal Memory System
+- [ ] Specify the first software-only backup/restore workflow.
+- [ ] Confirm iPhone, computer, and storage compatibility boundaries.
+- [ ] Define encryption, integrity checks, recovery, and user-controlled export.
+- [ ] Test restore success before making backup reliability claims.
+
+### P4 — Hardware proof of concept
 - [ ] Confirm exact model and markings of the programmed classic ESP32.
 - [ ] Confirm exact model and markings of the ESP32D board.
 - [ ] Inventory available cables, adapters, and jumper wires.
@@ -30,22 +56,16 @@
 - [ ] Create a safe wiring plan and one-function-at-a-time test plan.
 - [ ] Record firmware source, version, and reproducible test results.
 
-### P2 — Home Hub requirements
-- [ ] Define HWP-001A user requirements and minimum viable functions.
-- [ ] Set a low-cost bill of materials and power budget.
+### P5 — Home Hub and network research
+- [ ] Define HWP-001A user requirements, minimum viable functions, cost, and power budget.
 - [ ] Define local storage, backup, restore, update, and access-control requirements.
-- [ ] Threat-model the hub before connecting it to sensitive home devices or data.
+- [ ] Compare Reticulum, LoRa, Meshtastic, and Wi-Fi HaLow against use cases and regulatory constraints.
+- [ ] Select a small controlled network experiment only after comparison.
 
-### P3 — Network research
-- [ ] Compare Reticulum, LoRa, Meshtastic, and Wi-Fi HaLow against use cases.
-- [ ] Record regulatory, range, throughput, latency, power, cost, and security constraints.
-- [ ] Select a small controlled experiment only after comparison.
-
-### P4 — Intelligence and services
-- [ ] Specify MAP, MEMORY, TRUTH, EXECUTE, GUARD, and OPPORTUNITY interfaces.
-- [ ] Define model/provider adapters and human approval boundaries.
-- [ ] Define knowledge provenance, versioning, and retention.
-- [ ] Prototype one narrow workflow and evaluate it before expansion.
+### P6 — Longer-term research
+- [ ] Specify Living Core wearable use case and validate demand before hardware design freeze.
+- [ ] Research adaptive products, accessible education, and modular toys as separate product programs.
+- [ ] Keep speculative concepts out of the available-for-sale catalog.
 
 ## Known constraints and safeguards
 
@@ -56,6 +76,7 @@
 - Treat network technologies as candidates until tested.
 - No open-source license has been selected; do not add a license file without an explicit decision.
 - Contributors do not automatically receive ownership of ContribuCore IP.
+- No product should be marked available until scope, price, fulfillment, support, and validation are real.
 
 ## Status update rule
 
