@@ -159,6 +159,13 @@
       await transactionDone(tx);
       return values;
     }
+    async function getRecord(recordId) {
+      ensureOpen();
+      const tx = db.transaction("records", "readonly");
+      const value = await requestValue(tx.objectStore("records").get(recordId));
+      await transactionDone(tx);
+      return value ? clone(value) : null;
+    }
     async function putRecords(inputs) {
       ensureOpen();
       if (!Array.isArray(inputs) || !inputs.length) throw new Error("At least one record is required.");
@@ -339,7 +346,7 @@
     }
     return {
       meta: clone(meta), putRecord, putRecords, saveWorkspace, createSnapshot, exportBackup, verifyBackup, restoreBackup,
-      getRecord: async recordId => { ensureOpen(); const tx = db.transaction("records", "readonly"); const value = await requestValue(tx.objectStore("records").get(recordId)); await transactionDone(tx); return value ? clone(value) : null; },
+      getRecord,
       getRecords: () => readAll("records"), getRevisions: () => readAll("revisions"),
       getJournal: () => readAll("journal"), getSnapshots: () => readAll("snapshots"),
       close() { if (!closed) { closed = true; db.close(); } }
