@@ -93,6 +93,15 @@
 "Documented" means the design or page exists. "Built" means code or hardware exists. "Tested" requires a recorded test method, environment, observed result, and evidence. "Verified" requires independent confirmation appropriate to the risk. Preserve originals and trace revisions; never silently overwrite history.
 
 
+## 2026-12-28 Create Studio update
+- [x] Added `studio.html`, an interactive goal-to-build-path planner for web, visual, 3D, electronics, video, research, and network projects.
+- [x] Added a Create Studio entry point and card to the public homepage.
+- [x] Added `docs/MASTER-REVERSE-ENGINEERING-AND-DELIVERY-PLAN.md` covering lawful system mapping, evidence, architecture, tool discovery, security, QA gates, and staged implementation.
+- [x] Verified the new page and documentation appear in the repository's `main` directory listing.
+- [ ] Browser-test the planner controls, copy behavior, mobile layout, keyboard navigation, and screen-reader output.
+- [ ] Verify the deployment workflow for homepage commit `53768ba85699d0bc29c374f9407b70a297cc81b4`; run `52238511355` was still in progress at last check.
+- [ ] The planner is not a live tool registry, automatic tool scanner, or connected AI agent.
+
 ## 2026-12-28 verification update
 - [x] Initial QA audit committed: `docs/QA-AUDIT-2026-12-28.md`.
 - [x] Command Center Stage 1 test plan committed: `docs/qa/COMMAND-CENTER-TEST-PLAN.md`.
