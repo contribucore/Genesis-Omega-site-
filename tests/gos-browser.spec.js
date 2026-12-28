@@ -269,6 +269,35 @@ test("does not overwrite an unreadable GOS-001B workspace during startup", async
   expect(saved.content.schema).toBe("unexpected.corrupt.schema");
 });
 
+test("does not initialize over existing records when workspace metadata is missing", async ({ page }) => {
+  await expect(page.locator("#saveStatus")).toContainText("Saved locally");
+  await page.evaluate(() => new Promise((resolve, reject) => {
+    const request = indexedDB.open("GenesisGOS001B", 1);
+    request.onsuccess = () => {
+      const db = request.result;
+      const tx = db.transaction("meta", "readwrite");
+      tx.objectStore("meta").delete("workspace");
+      tx.oncomplete = () => { db.close(); resolve(); };
+      tx.onerror = () => reject(tx.error);
+    };
+    request.onerror = () => reject(request.error);
+  }));
+  await page.reload();
+  await expect(page.locator("#saveStatus")).toContainText("Local storage unavailable");
+  const record = await page.evaluate(() => new Promise((resolve, reject) => {
+    const request = indexedDB.open("GenesisGOS001B", 1);
+    request.onsuccess = () => {
+      const db = request.result;
+      const get = db.transaction("records", "readonly").objectStore("records").get("workspace:main");
+      get.onsuccess = () => { db.close(); resolve(get.result); };
+      get.onerror = () => reject(get.error);
+    };
+    request.onerror = () => reject(request.error);
+  }));
+  expect(record).toBeTruthy();
+  expect(record.content.schema).toBe("gos001a.v1");
+});
+
 test("does not recreate a missing workspace record over existing history", async ({ page }) => {
   await expect(page.locator("#saveStatus")).toContainText("Saved locally");
   await page.evaluate(() => new Promise((resolve, reject) => {
