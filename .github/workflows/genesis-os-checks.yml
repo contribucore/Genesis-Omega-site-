@@ -31,10 +31,16 @@ jobs:
           node-version: "22"
       - name: Validate adaptive mission prototype structure
         run: python tests/gos-smoke.py
-      - name: Install browser test runner
+      - name: Install pinned browser test runner
         run: |
           npm init -y
-          npm install --no-save @playwright/test
-          npx playwright install --with-deps chromium
+          npm install --no-save @playwright/test@1.66.1
+      - name: Restore Playwright browser cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-1.66.1
+      - name: Install Chromium and system dependencies
+        run: npx playwright install --with-deps chromium
       - name: Run adaptive lifecycle browser tests
         run: npx playwright test --config=playwright.gos.config.js
