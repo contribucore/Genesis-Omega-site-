@@ -39,7 +39,7 @@ function el(id){return document.getElementById(id);}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function setMessage(message,isError=false){const node=el("backupMessage");node.textContent=message;node.classList.toggle("error",isError);}
 function showView(id){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("hidden",x.id!==id));document.querySelectorAll("[data-view]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.view===id)));window.scrollTo({top:0,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}
-function isText(v,max,required=false){return typeof v==="string"&&v.length<=max&&(!required||v.trim().length>0);}
+function isText(v,max,required=false){return typeof v==="string"&&v.length<=max&&(!required||v.trim().length>0);}\nfunction exactKeys(record,allowed){return record&&typeof record==="object"&&!Array.isArray(record)&&Object.keys(record).every(key=>allowed.includes(key));}
 function isDate(v){return typeof v==="string"&&v.length<=40&&!Number.isNaN(Date.parse(v));}
 function uniqueIds(records){const ids=new Set();for(const r of records){if(!isText(r.id,100,true)||ids.has(r.id))throw Error("A record has a missing or duplicate ID.");ids.add(r.id);}return ids;}
 function validateData(input){
@@ -53,8 +53,8 @@ function validateData(input){
   if(x.url){let u;try{u=new URL(x.url);}catch{throw Error("An idea contains an invalid source link.");}if(!["http:","https:"].includes(u.protocol))throw Error("Source links must use HTTP or HTTPS.");}
  }
  const projectStatuses=["Planning","Research","In progress","Testing","Blocked","Complete"];
- for(const x of input.projects){if(!isText(x.name,120,true)||!isText(x.code,80)||!projectStatuses.includes(x.status)||!isDate(x.createdAt))throw Error("A project record has invalid fields or values.");}
- for(const x of input.activity){if(!isText(x.label,240,true)||!isDate(x.at))throw Error("An activity record has invalid fields or values.");}
+ for(const x of input.projects){if(!exactKeys(x,["id","name","code","status","createdAt"]))throw Error("A project record contains unsupported fields.");if(!isText(x.name,120,true)||!isText(x.code,80)||!projectStatuses.includes(x.status)||!isDate(x.createdAt))throw Error("A project record has invalid fields or values.");}
+ for(const x of input.activity){if(!exactKeys(x,["id","at","label"]))throw Error("An activity record contains unsupported fields.");if(!isText(x.label,240,true)||!isDate(x.at))throw Error("An activity record has invalid fields or values.");}
  return {schema:"goc001-backup-v2",ideas:input.ideas.map(x=>({...x})),projects:input.projects.map(x=>({...x})),activity:input.activity.map(x=>({...x}))};
 }
 function upgradeLegacy(input){if(!input||typeof input!=="object")throw Error("Legacy backup data is invalid.");const activity=Array.isArray(input.activity)?input.activity.map((item,index)=>({...item,id:item.id||"legacy-activity-"+index})):input.activity;return validateData({...input,schema:"goc001-backup-v2",activity});}
