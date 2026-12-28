@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dependency-free structural and syntax checks for GOS-001A."""
+"""Dependency-free structural and syntax checks for GOS-001A/B."""
 from html.parser import HTMLParser
 from pathlib import Path
 import json
@@ -46,13 +46,15 @@ assert "pre-restore recovery snapshot" in html, "Import replacement confirmation
 assert "durableSnapshot" in html, "Last-known-good workspace recovery is missing"
 assert "GenesisGOS001BStorage.open()" in html, "Mission Control is not using the GOS-001B repository"
 assert "repository.saveWorkspace(state)" in html, "Workspace revisions are not persisted through the repository"
+assert "repository.restoreSnapshot(snapshotId" in html, "Saved recovery points cannot be restored from the interface"
+assert "snapshotSelect" in html and "restoreSnapshotBtn" in html, "Recovery point controls are missing"
 assert "GenesisGOS001BStorage" in storage_module, "GOS-001B repository module is missing"
 assert "legacy-migration-source" in storage_module, "GOS-001A migration source preservation is missing"
 assert "supersedesRevision" in storage_module and "journal" in storage_module, "Revision history or mutation journal is missing"
 assert "SHA-256" in storage_module and "GENESIS-GOS-BACKUP" in storage_module, "Backup integrity contract is missing"
-for marker in ["migrates GOS-001A data", "immutable revisions", "atomically persists workspace", "rejects malformed legacy workspace", "aborted revision transaction", "backup digest rejects tampering", "rejects backups with missing revision history", "aborted multi-record workspace save", "canonical backup serialization"]:
+for marker in ["migrates GOS-001A data", "immutable revisions", "atomically persists workspace", "rejects malformed legacy workspace", "aborted revision transaction", "backup digest rejects tampering", "rejects backups with missing revision history", "aborted multi-record workspace save", "canonical backup serialization", "rejects duplicate record IDs", "missing journal events", "restores a selected local recovery snapshot"]:
     assert marker in browser_tests, f"Expected GOS-001B browser test is missing: {marker}"
-for marker in ["Synthetic storage quota failure", "runs automated accessibility checks", "narrow mobile viewport", "keyboard users can reach", "browser storage is unavailable", "unreadable GOS-001B workspace", "missing workspace record over existing history", "existing records when workspace metadata is missing", "write transaction is interrupted"]:
+for marker in ["Synthetic storage quota failure", "runs automated accessibility checks", "narrow mobile viewport", "keyboard users can reach", "browser storage is unavailable", "unreadable GOS-001B workspace", "missing workspace record over existing history", "existing records when workspace metadata is missing", "write transaction is interrupted", "creates and restores a local recovery point"]:
     assert marker in browser_tests, f"Expected browser acceptance test is missing: {marker}"
 assert "../genesis-command-universe/" in p.links, "Command Universe return link is missing"
 assert manifest["start_url"] == "./index.html" and manifest["display"] == "standalone", "PWA manifest is incomplete"
