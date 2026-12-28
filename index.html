@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071b20">
+  <meta name="description" content="Genesis Omega — a ContribuCore initiative for cooperative, accessible, resilient technology.">
+  <title>Genesis Omega | ContribuCore</title>
+  <style>
+    :root{color-scheme:dark;--bg:#071b20;--panel:#0d2930;--ink:#e9f5f3;--muted:#b5cbc7;--accent:#55d6c2;--line:#285057}
+    *{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#071b20,#102c32);color:var(--ink);font:16px/1.65 system-ui,-apple-system,Segoe UI,sans-serif}
+    a{color:var(--accent)}a:focus,button:focus{outline:3px solid #fff;outline-offset:3px}
+    .wrap{max-width:1050px;margin:auto;padding:28px 20px 64px}.top{display:flex;justify-content:space-between;gap:18px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:18px}
+    .brand{font-weight:800;letter-spacing:.08em;color:var(--accent)}nav{display:flex;gap:16px;flex-wrap:wrap}nav a{font-size:.95rem}
+    .hero{padding:70px 0 48px}.eyebrow{color:var(--accent);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:.8rem}
+    h1{font-size:clamp(2.5rem,8vw,5rem);line-height:1.02;margin:.25em 0}h2{line-height:1.2}p{max-width:75ch;color:var(--muted)}
+    .lead{font-size:1.2rem}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin:28px 0}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}.card h3{margin-top:0;color:var(--accent)}
+    .pill{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:4px 10px;color:var(--muted);font-size:.85rem}
+    footer{border-top:1px solid var(--line);margin-top:52px;padding-top:22px;color:var(--muted);font-size:.9rem}
+    ul{padding-left:1.3rem}li{margin:.35rem 0}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div class="brand">CONTRIBUCORE / GENESIS OMEGA</div>
+      <nav aria-label="Main navigation">
+        <a href="#mission">Mission</a><a href="#architecture">Architecture</a><a href="#roadmap">Roadmap</a><a href="#contribute">Contribute</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero" id="mission">
+        <div class="eyebrow">A ContribuCore initiative</div>
+        <h1>Genesis Omega</h1>
+        <p class="lead">Power through cooperation. Strength through independence. Protection through accountability. Progress without leaving anyone behind.</p>
+        <span class="pill">Research and prototype foundation</span>
+      </section>
+      <section>
+        <h2>Build technology that helps people build together.</h2>
+        <p>Genesis Omega explores a human-centered cooperative intelligence and technology ecosystem. Its direction is hybrid and local-first: use cloud services when useful, preserve user control, and design for resilience when connectivity is limited.</p>
+        <div class="grid">
+          <article class="card"><h3>Cooperative intelligence</h3><p>Coordinate people, tools, knowledge, and verified opportunities while keeping human accountability at the center.</p></article>
+          <article class="card"><h3>Resilient infrastructure</h3><p>Explore local computing, secure personal storage, hardware nodes, and communication options that can work across different connectivity conditions.</p></article>
+          <article class="card"><h3>Accessible by design</h3><p>Make interfaces, learning, and participation clearer and more usable for people with different abilities, devices, and resources.</p></article>
+        </div>
+      </section>
+      <section id="architecture">
+        <h2>Architecture direction</h2>
+        <p>The conceptual system is organized into mapping, memory, truth and verification, execution, safeguards, and opportunity functions. These are design areas—not claims that a finished integrated system already exists.</p>
+        <p><a href="docs/architecture/overview.md">Read the architecture overview</a> · <a href="docs/security/data-handling.md">Security and data handling</a></p>
+      </section>
+      <section id="roadmap">
+        <h2>Build in verified stages</h2>
+        <p>Start with a documented foundation, then test one physical node, develop the Home Hub, and only then expand network and cooperative services. Every milestone must have evidence, a test plan, and a clear status.</p>
+        <p><a href="docs/roadmap/milestones.md">View milestones</a> · <a href="docs/PROJECT-STATUS.md">View work queue</a></p>
+      </section>
+      <section id="contribute">
+        <h2>Contributor Center</h2>
+        <p>Help with documentation, research, testing, accessibility, design, and engineering. Start with the contribution guide and quick-start instructions.</p>
+        <div class="grid">
+          <article class="card"><h3>New here?</h3><p><a href="docs/setup/quick-start.md">Quick Setup guide</a></p></article>
+          <article class="card"><h3>Ready to help?</h3><p><a href="CONTRIBUTING.md">Contributor guide and review process</a></p></article>
+          <article class="card"><h3>Know what comes next</h3><p><a href="docs/PROJECT-STATUS.md">Open tasks and project status</a></p></article>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <p>Genesis Omega is a ContribuCore project. Public repository visibility does not grant rights to company intellectual property, branding, or inventions. No open-source license is granted by this repository unless ContribuCore adds one explicitly.</p>
+      <p>Concepts and proposed designs require validation. Do not treat roadmap items as completed capabilities.</p>
+    </footer>
+  </div>
+</body>
+</html>
