@@ -266,3 +266,34 @@ test("does not overwrite an unreadable saved workspace during startup", async ({
   expect(saved.schema).toBe("unexpected.corrupt.schema");
 });
 
+test("restores the last durable workspace when a write transaction is interrupted", async ({ page }) => {
+  let promptIndex = 0;
+  page.on("dialog", dialog => {
+    if (dialog.type() === "prompt") {
+      promptIndex += 1;
+      dialog.accept(promptIndex === 1 ? "Interrupted transaction mission" : "Keep saved work");
+    } else dialog.accept();
+  });
+  await page.getByRole("button", { name: "Start a mission" }).click();
+  await page.evaluate(() => {
+    const originalPut = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (...args) {
+      if (window.__abortNextWorkspaceWrite && this.transaction.mode === "readwrite") {
+        window.__abortNextWorkspaceWrite = false;
+        const transaction = this.transaction;
+        const request = originalPut.apply(this, args);
+        transaction.abort();
+        return request;
+      }
+      return originalPut.apply(this, args);
+    };
+    window.__abortNextWorkspaceWrite = true;
+  });
+  await page.locator('[data-status]').first().selectOption("doing");
+  await expect(page.locator("#saveStatus")).toContainText("previous saved workspace restored");
+  await expect(page.locator('[data-status]').first()).toHaveValue("ready");
+  await page.reload();
+  await expect(page.locator("#missionName")).toHaveText("Interrupted transaction mission");
+  await expect(page.locator('[data-status]').first()).toHaveValue("ready");
+});
+
