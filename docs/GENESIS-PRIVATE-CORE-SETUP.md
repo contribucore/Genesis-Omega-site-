@@ -21,9 +21,9 @@
 
 ## Owner setup — phone-friendly
 
-1. Open https://supabase.com/ and create an account using an email address you control.
-2. Complete email verification privately. Keep your password and verification codes to yourself.
-3. Create a project named `genesis-omega-private`. Save the database password in your own password manager.
+1. Open https://supabase.com/dashboard and check whether you are already signed in.
+2. If account setup or email verification is still incomplete, finish it privately. Keep your password and verification codes to yourself.
+3. Check whether a project named `genesis-omega-private` already exists. If it exists, select it and verify its name. If it does not, create it only after confirming the intended organization and free-tier settings. Save the database password in your own password manager.
 4. In Project Settings → API, copy the Project URL and publishable/anon key into private setup notes. Do not put the service_role key in website code or GitHub.
 5. Apply `supabase/migrations/202612280001_genesis_private_core.sql` using the Supabase SQL Editor or Supabase CLI.
 6. Deploy `supabase/functions/genesis-chat/` with the Supabase CLI from a trusted computer or a reviewed deployment workflow.
