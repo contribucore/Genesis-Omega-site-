@@ -227,6 +227,10 @@
         }
         ids.add(record.id);
       }
+      const workspaceRecord = backup.payload.records.find(record => record.id === "workspace:main");
+      if (!workspaceRecord || workspaceRecord.recordType !== "workspace" || workspaceRecord.content.schema !== "gos001a.v1") {
+        throw new Error("Backup is missing a valid Genesis workspace record.");
+      }
       const revisionKeys = new Set();
       for (const revision of backup.payload.revisions) {
         const key = revision?.id + "@" + revision?.revision;
@@ -250,7 +254,7 @@
             !Number.isInteger(event.revision) || event.revision < 1) throw new Error("Backup contains an invalid journal reference.");
         journalIds.add(event.id);
       }
-      return { valid: true, recordCounts: { records: ids.size, revisions: revisionKeys.size, journal: journalIds.size } };
+      return { valid: true, recordCounts: { records: ids.size, revisions: revisionKeys.size, journal: journalIds.size, snapshots: backup.payload.snapshots.length } };
     }
     async function restoreBackup(backup, options = {}) {
       ensureOpen();
@@ -278,9 +282,17 @@
       await transactionDone(tx);
       Object.assign(meta, nextMeta);
       const [afterRecords, afterRevisions, afterJournal, afterSnapshots] = await readMany(["records", "revisions", "journal", "snapshots"]);
+      const sortBy = (items, key) => items.slice().sort((a, b) => String(key(a)).localeCompare(String(key(b))));
+      const sourceJournalIds = new Set(backup.payload.journal.map(event => event.id));
+      const restoredSourceJournal = afterJournal.filter(event => sourceJournalIds.has(event.id));
       if (afterRecords.length !== verification.recordCounts.records || afterRevisions.length !== verification.recordCounts.revisions ||
           afterJournal.length < verification.recordCounts.journal ||
-          afterSnapshots.length < existingSnapshots.length + verification.recordCounts.snapshots) throw new Error("Restored data failed read-back verification.");
+          afterSnapshots.length < existingSnapshots.length + verification.recordCounts.snapshots ||
+          canonical(sortBy(afterRecords, item => item.id)) !== canonical(sortBy(backup.payload.records, item => item.id)) ||
+          canonical(sortBy(afterRevisions, item => item.id + "@" + item.revision)) !== canonical(sortBy(backup.payload.revisions, item => item.id + "@" + item.revision)) ||
+          canonical(sortBy(restoredSourceJournal, item => item.id)) !== canonical(sortBy(backup.payload.journal, item => item.id))) {
+        throw new Error("Restored data failed read-back verification.");
+      }
       return { restored: true, preRestoreSnapshotId: preRestoreSnapshot.id, counts: { records: afterRecords.length, revisions: afterRevisions.length, journal: afterJournal.length, snapshots: afterSnapshots.length } };
     }
     return {
