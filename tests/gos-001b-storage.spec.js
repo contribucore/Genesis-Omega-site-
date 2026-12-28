@@ -213,6 +213,59 @@ test("aborted revision transaction does not leave a record or journal fragment",
   expect(result.journalExists).toBeFalsy();
 });
 
+test("aborted multi-record workspace save commits none of its domain changes", async ({ page }) => {
+  const result = await page.evaluate(async () => {
+    const repo = await GenesisGOS001BStorage.open();
+    const originalAdd = IDBObjectStore.prototype.add;
+    IDBObjectStore.prototype.add = function (...args) {
+      const request = originalAdd.apply(this, args);
+      if (this.name === "revisions" && window.__abortBatchSave) {
+        window.__abortBatchSave = false;
+        this.transaction.abort();
+      }
+      return request;
+    };
+    window.__abortBatchSave = true;
+    let failed = false;
+    try {
+      await repo.saveWorkspace({
+        schema: "gos001a.v1",
+        profile: { guidance: "adaptive", pace: "steady", interfaceMode: "adaptive", textSize: "normal", contrastMode: "normal", motionMode: "system" },
+        projects: [{ id: "atomic-batch", name: "Atomic batch", outcome: "No partial save", status: "active",
+          milestones: [{ id: "m1", title: "Milestone", status: "open" }],
+          tasks: [{ id: "t1", title: "Task", description: "Atomic save", status: "ready", milestoneIndex: 0 }] }],
+        ideas: [], events: []
+      });
+    } catch (_) { failed = true; }
+    IDBObjectStore.prototype.add = originalAdd;
+    const records = await repo.getRecords();
+    const revisions = await repo.getRevisions();
+    const journal = await repo.getJournal();
+    const result = {
+      failed,
+      partialProject: records.some(record => record.id === "project:atomic-batch"),
+      partialTask: records.some(record => record.id === "task:atomic-batch:t1"),
+      workspaceRevision: records.find(record => record.id === "workspace:main").revision,
+      projectJournal: journal.some(event => event.recordId === "project:atomic-batch"),
+      revisionCount: revisions.length
+    };
+    repo.close();
+    return result;
+  });
+  expect(result.failed).toBeTruthy();
+  expect(result.partialProject).toBeFalsy();
+  expect(result.partialTask).toBeFalsy();
+  expect(result.workspaceRevision).toBe(1);
+  expect(result.projectJournal).toBeFalsy();
+  expect(result.revisionCount).toBe(1);
+});
+
+test("canonical backup serialization ignores object key insertion order", async ({ page }) => {
+  const equal = await page.evaluate(() => GenesisGOS001BStorage.canonicalize({ z: 1, nested: { b: 2, a: 3 } }) ===
+    GenesisGOS001BStorage.canonicalize({ nested: { a: 3, b: 2 }, z: 1 }));
+  expect(equal).toBeTruthy();
+});
+
 test("backup digest rejects tampering and explicit restore creates a pre-restore snapshot", async ({ page }) => {
   const result = await page.evaluate(async () => {
     const repo = await GenesisGOS001BStorage.open();
