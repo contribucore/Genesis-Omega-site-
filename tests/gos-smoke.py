@@ -50,7 +50,7 @@ assert "GenesisGOS001BStorage" in storage_module, "GOS-001B repository module is
 assert "legacy-migration-source" in storage_module, "GOS-001A migration source preservation is missing"
 assert "supersedesRevision" in storage_module and "journal" in storage_module, "Revision history or mutation journal is missing"
 assert "SHA-256" in storage_module and "GENESIS-GOS-BACKUP" in storage_module, "Backup integrity contract is missing"
-for marker in ["migrates GOS-001A data", "immutable revisions", "atomically persists workspace", "rejects malformed legacy workspace", "aborted revision transaction", "backup digest rejects tampering", "rejects backups with missing revision history"]:
+for marker in ["migrates GOS-001A data", "immutable revisions", "atomically persists workspace", "rejects malformed legacy workspace", "aborted revision transaction", "backup digest rejects tampering", "rejects backups with missing revision history", "aborted multi-record workspace save", "canonical backup serialization"]:
     assert marker in browser_tests, f"Expected GOS-001B browser test is missing: {marker}"
 for marker in ["Synthetic storage quota failure", "runs automated accessibility checks", "narrow mobile viewport", "keyboard users can reach", "browser storage is unavailable", "unreadable GOS-001B workspace", "missing workspace record over existing history", "existing records when workspace metadata is missing", "write transaction is interrupted"]:
     assert marker in browser_tests, f"Expected browser acceptance test is missing: {marker}"
