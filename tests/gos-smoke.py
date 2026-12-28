@@ -35,7 +35,7 @@ p.feed(html)
 p.close()
 assert len(p.ids) == len(set(p.ids)), "Duplicate HTML id"
 assert p.labels >= 8, "Expected visible form labels are missing"
-assert not p.scripts, "Remote script dependency is not allowed in the local prototype"
+assert p.scripts == ["./storage-v2.js"], "Only the local GOS-001B storage module may load as a script"
 assert "indexedDB.open" in html, "IndexedDB persistence is missing"
 assert "navigator.serviceWorker.register" in html, "Service worker registration is missing"
 assert "Idea Inbox" in html and "Resume card" in html, "Core workflow views are missing"
@@ -44,10 +44,14 @@ assert "gentle" in html and "focused" in html and "flexible" in html, "Adaptive 
 assert "simple" in html and "standard" in html and "advanced" in html, "Interface modes are missing"
 assert "Replace this local prototype workspace" in html, "Import replacement confirmation is missing"
 assert "durableSnapshot" in html, "Last-known-good workspace recovery is missing"
+assert "GenesisGOS001BStorage.open()" in html, "Mission Control is not using the GOS-001B repository"
+assert "repository.putRecord" in html, "Workspace revisions are not persisted through the repository"
 assert "GenesisGOS001BStorage" in storage_module, "GOS-001B repository module is missing"
 assert "legacy-migration-source" in storage_module, "GOS-001A migration source preservation is missing"
 assert "supersedesRevision" in storage_module and "journal" in storage_module, "Revision history or mutation journal is missing"
 assert "SHA-256" in storage_module and "GENESIS-GOS-BACKUP" in storage_module, "Backup integrity contract is missing"
+for marker in ["migrates GOS-001A data", "immutable revisions", "aborted revision transaction", "backup digest rejects tampering"]:
+    assert marker in browser_tests, f"Expected GOS-001B browser test is missing: {marker}"
 for marker in ["Synthetic storage quota failure", "runs automated accessibility checks", "narrow mobile viewport", "keyboard users can reach", "browser storage is unavailable", "unreadable saved workspace", "write transaction is interrupted"]:
     assert marker in browser_tests, f"Expected browser acceptance test is missing: {marker}"
 assert "../genesis-command-universe/" in p.links, "Command Universe return link is missing"
