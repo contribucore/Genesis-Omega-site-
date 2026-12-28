@@ -1,9 +1,20 @@
 # GOS-001B Acceptance Checklist
 
-**Status:** YELLOW — scope approved; implementation and verification pending.  
+**Status:** YELLOW — first implementation slice committed; automated and manual acceptance still pending.  
 **Branch:** `gos-001b/durable-memory-recovery-foundation`
 
 Do not mark a checkbox complete because code exists. Attach exact commit, command, environment, result, and reviewer evidence.
+
+## Implemented slice (verification pending)
+- Separate GOS-001B IndexedDB database; GOS-001A source database is not upgraded or deleted.
+- Legacy workspace source snapshot with SHA-256 digest.
+- Canonical workspace record plus profile, project, milestone, task, and idea records.
+- Atomic batch revisions and journal events; unchanged records are not revised.
+- Read-back verification after committed writes.
+- Deterministic backup with SHA-256 digest, record/revision/journal/snapshot payloads, and explicit restore confirmation.
+- Pre-restore snapshot and post-restore read-back comparison.
+- App integration and local service-worker precache.
+- Browser tests added; passing CI on the latest branch head is not yet established.
 
 ## Architecture and data contract
 - [ ] Record envelope and schema version are documented and validated.
