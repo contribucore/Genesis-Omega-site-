@@ -1,4 +1,4 @@
-name: Genesis Command Universe checks
+name: Genesis Command Universe checks # QA recovery validation; verify strict record validation
 on:
   pull_request:
     branches: [main]
@@ -7,7 +7,7 @@ on:
       - "tests/command-universe-smoke.py"
       - ".github/workflows/genesis-command-universe-checks.yml"
   push:
-    branches: [genesis-command-universe-foundation]
+    branches: [genesis-command-universe-foundation, qa/goc-001-data-recovery]
     paths:
       - "genesis-command-universe/**"
       - "tests/command-universe-smoke.py"
