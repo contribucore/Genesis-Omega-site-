@@ -269,6 +269,37 @@ test("does not overwrite an unreadable GOS-001B workspace during startup", async
   expect(saved.content.schema).toBe("unexpected.corrupt.schema");
 });
 
+test("does not recreate a missing workspace record over existing history", async ({ page }) => {
+  await expect(page.locator("#saveStatus")).toContainText("Saved locally");
+  await page.evaluate(() => new Promise((resolve, reject) => {
+    const request = indexedDB.open("GenesisGOS001B", 1);
+    request.onsuccess = () => {
+      const db = request.result;
+      const tx = db.transaction("records", "readwrite");
+      tx.objectStore("records").delete("workspace:main");
+      tx.oncomplete = () => { db.close(); resolve(); };
+      tx.onerror = () => reject(tx.error);
+    };
+    request.onerror = () => reject(request.error);
+  }));
+  await page.reload();
+  await expect(page.locator("#saveStatus")).toContainText("Local storage unavailable");
+  const state = await page.evaluate(() => new Promise((resolve, reject) => {
+    const request = indexedDB.open("GenesisGOS001B", 1);
+    request.onsuccess = () => {
+      const db = request.result;
+      const tx = db.transaction(["records", "revisions"], "readonly");
+      const recordRequest = tx.objectStore("records").get("workspace:main");
+      const revisionRequest = tx.objectStore("revisions").count();
+      tx.oncomplete = () => { db.close(); resolve({ record: recordRequest.result, revisions: revisionRequest.result }); };
+      tx.onerror = () => reject(tx.error);
+    };
+    request.onerror = () => reject(request.error);
+  }));
+  expect(state.record).toBeUndefined();
+  expect(state.revisions).toBeGreaterThan(0);
+});
+
 test("restores the last durable workspace when a write transaction is interrupted", async ({ page }) => {
   let promptIndex = 0;
   page.on("dialog", dialog => {
