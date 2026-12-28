@@ -1,7 +1,7 @@
 const { test, expect } = require("@playwright/test");
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/index.html");
+  await page.goto("index.html");
 });
 
 test("creates a mission, adapts preferences, tracks tasks, and resumes after reload", async ({ page }) => {
@@ -80,7 +80,7 @@ test("exports and validates a backup before restoring", async ({ page }) => {
   const backup = { format: "GOS-001A backup", version: 1, exportedAt: new Date().toISOString(), state };
   const restoreContext = await page.context().browser().newContext();
   const restorePage = await restoreContext.newPage();
-  await restorePage.goto("/index.html");
+  await restorePage.goto("index.html");
   await restorePage.getByRole("button", { name: "Backup & Help" }).click();
   restorePage.once("dialog", dialog => dialog.accept());
   await restorePage.locator("#importFile").setInputFiles({
