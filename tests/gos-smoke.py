@@ -52,7 +52,7 @@ assert "supersedesRevision" in storage_module and "journal" in storage_module, "
 assert "SHA-256" in storage_module and "GENESIS-GOS-BACKUP" in storage_module, "Backup integrity contract is missing"
 for marker in ["migrates GOS-001A data", "immutable revisions", "atomically persists workspace", "rejects malformed legacy workspace", "aborted revision transaction", "backup digest rejects tampering", "rejects backups with missing revision history"]:
     assert marker in browser_tests, f"Expected GOS-001B browser test is missing: {marker}"
-for marker in ["Synthetic storage quota failure", "runs automated accessibility checks", "narrow mobile viewport", "keyboard users can reach", "browser storage is unavailable", "unreadable GOS-001B workspace", "write transaction is interrupted"]:
+for marker in ["Synthetic storage quota failure", "runs automated accessibility checks", "narrow mobile viewport", "keyboard users can reach", "browser storage is unavailable", "unreadable GOS-001B workspace", "missing workspace record over existing history", "write transaction is interrupted"]:
     assert marker in browser_tests, f"Expected browser acceptance test is missing: {marker}"
 assert "../genesis-command-universe/" in p.links, "Command Universe return link is missing"
 assert manifest["start_url"] == "./index.html" and manifest["display"] == "standalone", "PWA manifest is incomplete"
