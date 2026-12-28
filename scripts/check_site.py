@@ -80,7 +80,7 @@ def main():
         for raw, kind in refs:
             check_reference(page, raw, kind, targets)
     css_files = sorted(ROOT.rglob("*.css"))
-    css_pattern = re.compile(r"url\\(\\s*(['\\"]?)(.*?)\\1\\s*\\)", re.IGNORECASE)
+    css_pattern = re.compile(r"""url\(\s*(['"]?)(.*?)\1\s*\)""", re.IGNORECASE)
     for css in css_files:
         try:
             text = css.read_text(encoding="utf-8")
