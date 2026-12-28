@@ -117,9 +117,17 @@
         add("profile", "owner", legacy.profile);
         for (const project of legacy.projects) add("project", project.id, project);
         for (const idea of legacy.ideas) add("idea", idea.id, idea);
-        const legacySnapshot = { id: "legacy-" + workspaceId, kind: "legacy-migration-source", createdAt: timestamp, payload: clone(legacy) };
+        const legacySnapshot = { id: "legacy-" + workspaceId, kind: "legacy-migration-source", createdAt: timestamp,
+          payload: clone(legacy), integrity: { algorithm: "SHA-256", digest: await digest(legacy) } };
         tx.objectStore("snapshots").put(legacySnapshot, legacySnapshot.id);
       }
+      const initialWorkspace = legacy === null
+        ? { schema: "gos001a.v1", profile: { guidance: "adaptive", pace: "steady", interfaceMode: "adaptive", textSize: "normal", contrastMode: "normal", motionMode: "system" }, projects: [], ideas: [], events: [] }
+        : legacy;
+      const workspaceRecord = makeEnvelope("workspace", "workspace:main", initialWorkspace, timestamp);
+      records.push(workspaceRecord);
+      revisions.push(workspaceRecord);
+      journal.push({ id: id(), recordId: workspaceRecord.id, revision: 1, operation: "initialize", at: timestamp, schemaVersion: 1 });
       for (const record of records) tx.objectStore("records").put(record, record.id);
       for (const revision of revisions) tx.objectStore("revisions").put(revision, revision.id + "@" + revision.revision);
       for (const event of journal) tx.objectStore("journal").put(event, event.id);
@@ -144,7 +152,7 @@
       if (!input || typeof input.id !== "string" || !input.id || typeof input.recordType !== "string" || !input.recordType || !input.content || typeof input.content !== "object") {
         throw new Error("A record needs an ID, type, and object content.");
       }
-      const tx = db.transaction(["records", "revisions", "journal"], "readwrite");
+      const tx = db.transaction(["meta", "records", "revisions", "journal"], "readwrite");
       const records = tx.objectStore("records");
       const prior = await requestValue(records.get(input.id));
       const timestamp = now();
@@ -193,11 +201,15 @@
     }
     async function verifyBackup(backup) {
       if (!backup || backup.format !== "GENESIS-GOS-BACKUP" || backup.formatVersion !== 1 || backup.schemaVersion !== 1 ||
+          typeof backup.workspaceId !== "string" || !backup.workspaceId ||
           !backup.payload || !Array.isArray(backup.payload.records) || !Array.isArray(backup.payload.revisions) || !Array.isArray(backup.payload.journal) ||
           backup.workspaceId !== backup.payload.workspaceId || backup.integrity?.algorithm !== "SHA-256" ||
           typeof backup.integrity.digest !== "string") throw new Error("Unsupported or malformed backup.");
       if (new TextEncoder().encode(canonical(backup)).length > MAX_BACKUP_BYTES) throw new Error("Backup exceeds the 2 MB limit.");
       if (await digest(backup.payload) !== backup.integrity.digest) throw new Error("Backup integrity check failed.");
+      if (backup.recordCounts?.records !== backup.payload.records.length ||
+          backup.recordCounts?.revisions !== backup.payload.revisions.length ||
+          backup.recordCounts?.journal !== backup.payload.journal.length) throw new Error("Backup manifest counts do not match its payload.");
       const ids = new Set();
       for (const record of backup.payload.records) {
         if (!record || typeof record.id !== "string" || !record.id || ids.has(record.id) ||
@@ -240,7 +252,10 @@
       for (const event of backup.payload.journal) journal.put(event, event.id);
       const restoreEvent = { id: id(), recordId: backup.payload.records[0]?.id || "workspace", revision: 1, operation: "restore", at: now(), schemaVersion: 1 };
       if (backup.payload.records.length) journal.put(restoreEvent, restoreEvent.id);
+      const nextMeta = { ...meta, workspaceId: backup.workspaceId, restoredAt: now() };
+      tx.objectStore("meta").put(nextMeta, "workspace");
       await transactionDone(tx);
+      Object.assign(meta, nextMeta);
       const [afterRecords, afterRevisions, afterJournal] = await Promise.all(["records", "revisions", "journal"].map(readAll));
       if (afterRecords.length !== verification.recordCounts.records || afterRevisions.length !== verification.recordCounts.revisions ||
           afterJournal.length < verification.recordCounts.journal) throw new Error("Restored data failed read-back verification.");
@@ -248,6 +263,7 @@
     }
     return {
       meta: clone(meta), putRecord, createSnapshot, exportBackup, verifyBackup, restoreBackup,
+      getRecord: async recordId => { ensureOpen(); const tx = db.transaction("records", "readonly"); const value = await requestValue(tx.objectStore("records").get(recordId)); await transactionDone(tx); return value ? clone(value) : null; },
       getRecords: () => readAll("records"), getRevisions: () => readAll("revisions"),
       getJournal: () => readAll("journal"), getSnapshots: () => readAll("snapshots"),
       close() { if (!closed) { closed = true; db.close(); } }
