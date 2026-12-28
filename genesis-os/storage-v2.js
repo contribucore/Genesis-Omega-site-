@@ -99,9 +99,22 @@
           if (!db.objectStoreNames.contains(store)) db.createObjectStore(store);
         }
       };
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error || new Error("GOS-001B database could not open."));
-      request.onblocked = () => reject(new Error("GOS-001B database upgrade is blocked by another tab."));
+      let settled = false;
+      request.onsuccess = () => {
+        if (settled) { request.result.close(); return; }
+        settled = true;
+        resolve(request.result);
+      };
+      request.onerror = () => {
+        if (settled) return;
+        settled = true;
+        reject(request.error || new Error("GOS-001B database could not open."));
+      };
+      request.onblocked = () => {
+        if (settled) return;
+        settled = true;
+        reject(new Error("GOS-001B database upgrade is blocked by another tab."));
+      };
     });
   }
   async function readLegacyWorkspace() {
@@ -140,6 +153,13 @@
   async function open() {
     const db = await openDatabase();
     try {
+    const earlyMeta = await requestValue(db.transaction("meta", "readonly").objectStore("meta").get("workspace"));
+    if (earlyMeta) {
+      if (earlyMeta.schemaVersion !== 1) throw new Error("Unsupported workspace metadata schema; recovery is required.");
+      const existingWorkspace = await requestValue(db.transaction("records", "readonly").objectStore("records").get("workspace:main"));
+      if (!existingWorkspace) throw new Error("Workspace record is missing; recovery is required. No automatic reset was performed.");
+      return createRepository(db, earlyMeta);
+    }
     const legacy = await readLegacyWorkspace();
     const legacyDigest = legacy === null ? null : await digest(legacy);
     const tx = db.transaction(["meta", "records", "revisions", "journal", "snapshots"], "readwrite");
@@ -326,6 +346,8 @@
       const ids = new Set();
       for (const record of backup.payload.records) {
         if (!record || typeof record.id !== "string" || !record.id || ids.has(record.id) ||
+            typeof record.recordType !== "string" || !record.recordType || record.schemaVersion !== 1 ||
+            typeof record.createdAt !== "string" || typeof record.updatedAt !== "string" ||
             !Number.isInteger(record.revision) || record.revision < 1 || !record.content || typeof record.content !== "object") {
           throw new Error("Backup contains an invalid or duplicate record.");
         }
@@ -361,21 +383,49 @@
           throw new Error("Current record does not match its latest immutable revision.");
         }
       }
+      const snapshotIds = new Set();
       for (const snapshot of backup.payload.snapshots) {
-        if (!snapshot || typeof snapshot.id !== "string" || !snapshot.id || !snapshot.payload ||
-            snapshot.integrity?.algorithm !== "SHA-256" || await digest(snapshot.payload) !== snapshot.integrity.digest) {
+        if (!snapshot || typeof snapshot.id !== "string" || !snapshot.id || snapshotIds.has(snapshot.id) || !snapshot.payload ||
+            snapshot.integrity?.algorithm !== "SHA-256" || typeof snapshot.integrity.digest !== "string" ||
+            await digest(snapshot.payload) !== snapshot.integrity.digest) {
           throw new Error("Backup contains an invalid recovery snapshot.");
         }
+        snapshotIds.add(snapshot.id);
       }
       const journalIds = new Set();
+      const journalRevisionKeys = new Set();
       for (const event of backup.payload.journal) {
-        if (!event || typeof event.id !== "string" || journalIds.has(event.id) || !ids.has(event.recordId) ||
-            !Number.isInteger(event.revision) || event.revision < 1 || !revisionKeys.has(event.recordId + "@" + event.revision)) {
+        if (!event || typeof event.id !== "string" || !event.id || journalIds.has(event.id) || !ids.has(event.recordId) ||
+            !Number.isInteger(event.revision) || event.revision < 1 || !revisionKeys.has(event.recordId + "@" + event.revision) ||
+            event.schemaVersion !== 1 || typeof event.operation !== "string" || !["initialize", "migrate", "create", "revise", "restore"].includes(event.operation) ||
+            typeof event.at !== "string") {
           throw new Error("Backup contains an invalid journal reference.");
         }
         journalIds.add(event.id);
+        journalRevisionKeys.add(event.recordId + "@" + event.revision);
+      }
+      for (const key of revisionKeys) {
+        if (!journalRevisionKeys.has(key)) throw new Error("Backup journal is missing a revision event.");
       }
       return { valid: true, recordCounts: { records: ids.size, revisions: revisionKeys.size, journal: journalIds.size, snapshots: backup.payload.snapshots.length } };
+    }
+    async function restoreSnapshot(snapshotId, options = {}) {
+      ensureOpen();
+      if (options.confirmReplace !== true) throw new Error("Snapshot restore requires explicit replace confirmation.");
+      const snapshot = (await readAll("snapshots")).find(item => item.id === snapshotId);
+      if (!snapshot || snapshot.kind === "legacy-migration-source" || !snapshot.payload?.workspaceId ||
+          !Array.isArray(snapshot.payload.records) || !Array.isArray(snapshot.payload.revisions) || !Array.isArray(snapshot.payload.journal) ||
+          snapshot.integrity?.algorithm !== "SHA-256" || await digest(snapshot.payload) !== snapshot.integrity.digest) {
+        throw new Error("Selected recovery snapshot is unavailable, unsupported, or failed integrity verification.");
+      }
+      const payload = { ...clone(snapshot.payload), snapshots: [] };
+      const backup = {
+        format: "GENESIS-GOS-BACKUP", formatVersion: 1, schemaVersion: 1,
+        workspaceId: payload.workspaceId, createdAt: now(),
+        recordCounts: { records: payload.records.length, revisions: payload.revisions.length, journal: payload.journal.length, snapshots: 0 },
+        payload, integrity: { algorithm: "SHA-256", digest: await digest(payload) }
+      };
+      return restoreBackup(backup, options);
     }
     async function restoreBackup(backup, options = {}) {
       ensureOpen();
@@ -418,7 +468,7 @@
       return { restored: true, preRestoreSnapshotId: preRestoreSnapshot.id, counts: { records: afterRecords.length, revisions: afterRevisions.length, journal: afterJournal.length, snapshots: afterSnapshots.length } };
     }
     return {
-      meta: clone(meta), putRecord, putRecords, saveWorkspace, createSnapshot, exportBackup, verifyBackup, restoreBackup,
+      meta: clone(meta), putRecord, putRecords, saveWorkspace, createSnapshot, exportBackup, verifyBackup, restoreBackup, restoreSnapshot,
       getRecord,
       getRecords: () => readAll("records"), getRevisions: () => readAll("revisions"),
       getJournal: () => readAll("journal"), getSnapshots: () => readAll("snapshots"),
