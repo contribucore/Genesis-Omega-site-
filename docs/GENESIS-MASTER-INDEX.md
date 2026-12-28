@@ -10,6 +10,9 @@ This index is additive. Preserve originals and prior revisions; do not overwrite
 ## Taskmaster & simplification
 - [Universal Taskmaster Simplification & One-Click Development Workflow](GENESIS-TASKMASTER-UNIVERSAL-SIMPLIFICATION.md)
 
+## Proactive readiness and ecosystem bridges
+- [Genesis Readiness & Foresight Engine](GENESIS-READINESS-FORESIGHT-ENGINE.md)
+
 ## Taskmaster templates
 - [Job Intake](templates/GENESIS-JOB-INTAKE-TEMPLATE.md)
 - [Task Card](templates/GENESIS-TASK-CARD-TEMPLATE.md)
