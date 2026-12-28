@@ -147,12 +147,20 @@
       await transactionDone(tx);
       return values;
     }
+    async function readMany(storeNames) {
+      ensureOpen();
+      const tx = db.transaction(storeNames, "readonly");
+      const values = await Promise.all(storeNames.map(name => requestValue(tx.objectStore(name).getAll())));
+      await transactionDone(tx);
+      return values;
+    }
     async function putRecord(input) {
       ensureOpen();
       if (!input || typeof input.id !== "string" || !input.id || typeof input.recordType !== "string" || !input.recordType || !input.content || typeof input.content !== "object") {
         throw new Error("A record needs an ID, type, and object content.");
       }
-      const tx = db.transaction(["meta", "records", "revisions", "journal"], "readwrite");
+      const existingSnapshots = await readAll("snapshots");
+      const tx = db.transaction(["meta", "records", "revisions", "journal", "snapshots"], "readwrite");
       const records = tx.objectStore("records");
       const prior = await requestValue(records.get(input.id));
       const timestamp = now();
@@ -174,7 +182,7 @@
     }
     async function createSnapshot(kind = "manual") {
       ensureOpen();
-      const [records, revisions, journal] = await Promise.all(["records", "revisions", "journal"].map(readAll));
+      const [records, revisions, journal] = await readMany(["records", "revisions", "journal"]);
       const payload = { workspaceId: meta.workspaceId, records, revisions, journal };
       const snapshot = { id: id(), kind, createdAt: now(), payload, integrity: { algorithm: "SHA-256", digest: await digest(payload) } };
       const tx = db.transaction("snapshots", "readwrite");
@@ -186,12 +194,12 @@
     }
     async function exportBackup() {
       ensureOpen();
-      const [records, revisions, journal] = await Promise.all(["records", "revisions", "journal"].map(readAll));
-      const payload = { workspaceId: meta.workspaceId, records, revisions, journal };
+      const [records, revisions, journal, snapshots] = await readMany(["records", "revisions", "journal", "snapshots"]);
+      const payload = { workspaceId: meta.workspaceId, records, revisions, journal, snapshots };
       const backup = {
         format: "GENESIS-GOS-BACKUP", formatVersion: 1, schemaVersion: 1,
         workspaceId: meta.workspaceId, createdAt: now(),
-        recordCounts: { records: records.length, revisions: revisions.length, journal: journal.length },
+        recordCounts: { records: records.length, revisions: revisions.length, journal: journal.length, snapshots: snapshots.length },
         payload, integrity: { algorithm: "SHA-256", digest: await digest(payload) }
       };
       const bytes = new TextEncoder().encode(canonical(backup)).length;
@@ -202,14 +210,15 @@
     async function verifyBackup(backup) {
       if (!backup || backup.format !== "GENESIS-GOS-BACKUP" || backup.formatVersion !== 1 || backup.schemaVersion !== 1 ||
           typeof backup.workspaceId !== "string" || !backup.workspaceId ||
-          !backup.payload || !Array.isArray(backup.payload.records) || !Array.isArray(backup.payload.revisions) || !Array.isArray(backup.payload.journal) ||
+          !backup.payload || !Array.isArray(backup.payload.records) || !Array.isArray(backup.payload.revisions) || !Array.isArray(backup.payload.journal) || !Array.isArray(backup.payload.snapshots) ||
           backup.workspaceId !== backup.payload.workspaceId || backup.integrity?.algorithm !== "SHA-256" ||
           typeof backup.integrity.digest !== "string") throw new Error("Unsupported or malformed backup.");
       if (new TextEncoder().encode(canonical(backup)).length > MAX_BACKUP_BYTES) throw new Error("Backup exceeds the 2 MB limit.");
       if (await digest(backup.payload) !== backup.integrity.digest) throw new Error("Backup integrity check failed.");
       if (backup.recordCounts?.records !== backup.payload.records.length ||
           backup.recordCounts?.revisions !== backup.payload.revisions.length ||
-          backup.recordCounts?.journal !== backup.payload.journal.length) throw new Error("Backup manifest counts do not match its payload.");
+          backup.recordCounts?.journal !== backup.payload.journal.length ||
+          backup.recordCounts?.snapshots !== backup.payload.snapshots.length) throw new Error("Backup manifest counts do not match its payload.");
       const ids = new Set();
       for (const record of backup.payload.records) {
         if (!record || typeof record.id !== "string" || !record.id || ids.has(record.id) ||
@@ -229,6 +238,12 @@
       for (const record of backup.payload.records) {
         if (!revisionKeys.has(record.id + "@" + record.revision)) throw new Error("Backup is missing the current record revision.");
       }
+      for (const snapshot of backup.payload.snapshots) {
+        if (!snapshot || typeof snapshot.id !== "string" || !snapshot.id || !snapshot.payload ||
+            snapshot.integrity?.algorithm !== "SHA-256" || await digest(snapshot.payload) !== snapshot.integrity.digest) {
+          throw new Error("Backup contains an invalid recovery snapshot.");
+        }
+      }
       const journalIds = new Set();
       for (const event of backup.payload.journal) {
         if (!event || typeof event.id !== "string" || journalIds.has(event.id) || !ids.has(event.recordId) ||
@@ -246,20 +261,26 @@
       const records = tx.objectStore("records");
       const revisions = tx.objectStore("revisions");
       const journal = tx.objectStore("journal");
+      const snapshots = tx.objectStore("snapshots");
       records.clear(); revisions.clear(); journal.clear();
       for (const record of backup.payload.records) records.put(record, record.id);
       for (const revision of backup.payload.revisions) revisions.put(revision, revision.id + "@" + revision.revision);
       for (const event of backup.payload.journal) journal.put(event, event.id);
+      for (const snapshot of backup.payload.snapshots) {
+        const restoredSnapshot = { ...snapshot, id: "restored-" + id(), restoredFrom: snapshot.id };
+        snapshots.put(restoredSnapshot, restoredSnapshot.id);
+      }
       const restoreEvent = { id: id(), recordId: backup.payload.records[0]?.id || "workspace", revision: 1, operation: "restore", at: now(), schemaVersion: 1 };
       if (backup.payload.records.length) journal.put(restoreEvent, restoreEvent.id);
       const nextMeta = { ...meta, workspaceId: backup.workspaceId, restoredAt: now() };
       tx.objectStore("meta").put(nextMeta, "workspace");
       await transactionDone(tx);
       Object.assign(meta, nextMeta);
-      const [afterRecords, afterRevisions, afterJournal] = await Promise.all(["records", "revisions", "journal"].map(readAll));
+      const [afterRecords, afterRevisions, afterJournal, afterSnapshots] = await readMany(["records", "revisions", "journal", "snapshots"]);
       if (afterRecords.length !== verification.recordCounts.records || afterRevisions.length !== verification.recordCounts.revisions ||
-          afterJournal.length < verification.recordCounts.journal) throw new Error("Restored data failed read-back verification.");
-      return { restored: true, preRestoreSnapshotId: preRestoreSnapshot.id, counts: { records: afterRecords.length, revisions: afterRevisions.length, journal: afterJournal.length } };
+          afterJournal.length < verification.recordCounts.journal ||
+          afterSnapshots.length < existingSnapshots.length + verification.recordCounts.snapshots + 1) throw new Error("Restored data failed read-back verification.");
+      return { restored: true, preRestoreSnapshotId: preRestoreSnapshot.id, counts: { records: afterRecords.length, revisions: afterRevisions.length, journal: afterJournal.length, snapshots: afterSnapshots.length } };
     }
     return {
       meta: clone(meta), putRecord, createSnapshot, exportBackup, verifyBackup, restoreBackup,
