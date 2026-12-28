@@ -19,8 +19,8 @@ test("creates and restores a local recovery point through the interface", async 
   await expect(page.locator("#saveStatus")).toContainText("Saved locally");
   await page.locator('[data-view="recovery"]').click();
   await page.locator("#snapshotSelect").selectOption(snapshotId);
-  await page.getByRole("button", { name: "Restore selected snapshot" }).click();
   page.once("dialog", dialog => dialog.accept());
+  await page.getByRole("button", { name: "Restore selected snapshot" }).click();
   await expect(page.locator("#backupMessage")).toContainText("Recovery point restored");
   await page.locator('[data-view="preferences"]').click();
   await expect(page.locator("#pace")).toHaveValue("steady");
