@@ -91,3 +91,13 @@
 
 ## Status rule
 "Documented" means the design or page exists. "Built" means code or hardware exists. "Tested" requires a recorded test method, environment, observed result, and evidence. "Verified" requires independent confirmation appropriate to the risk. Preserve originals and trace revisions; never silently overwrite history.
+
+
+## 2026-12-28 verification update
+- [x] Initial QA audit committed: `docs/QA-AUDIT-2026-12-28.md`.
+- [x] Command Center Stage 1 test plan committed: `docs/qa/COMMAND-CENTER-TEST-PLAN.md`.
+- [x] Command Center import now validates collection shapes, record fields, IDs, references, status/priority values, and size limits; unknown backup formats/versions are rejected.
+- [x] Invalid saved browser data is copied to a recovery key when possible before the app continues with an empty working state.
+- [x] Master completion tracker opened as GitHub issue #1.
+- [ ] Execute browser-based functional, accessibility, import/export, corruption, and second-device restore tests. Source hardening is not a substitute for execution.
+- [ ] Latest deployment for commit `3dc9b6d32aa2064fe5981dd6c5d7abf89b067fd8` was still in progress at last check (run `52237142122`).
