@@ -57,25 +57,27 @@ function validateData(input){
  for(const x of input.activity){if(!isText(x.label,240,true)||!isDate(x.at))throw Error("An activity record has invalid fields or values.");}
  return {schema:"goc001-backup-v2",ideas:input.ideas.map(x=>({...x})),projects:input.projects.map(x=>({...x})),activity:input.activity.map(x=>({...x}))};
 }
+function upgradeLegacy(input){if(!input||typeof input!=="object")throw Error("Legacy backup data is invalid.");const activity=Array.isArray(input.activity)?input.activity.map((item,index)=>({...item,id:item.id||"legacy-activity-"+index})):input.activity;return validateData({...input,schema:"goc001-backup-v2",activity});}
 function migrateBackup(x){
  if(!x||typeof x!=="object"||Array.isArray(x))throw Error("Backup file must contain a JSON object.");
- if(x.schema==="goc001-backup-v1")return validateData(x);
+ if(x.schema==="goc001-backup-v1")return upgradeLegacy(x);
  if(x.format==="Genesis Command Universe Backup"&&x.version===1)return validateData(x.data);
  if(x.schema==="goc001-backup-v2")return validateData(x);
  throw Error("Backup format or version is not supported.");
 }
 function persist(next){
+ if(loadBlocked){setMessage("Saving is paused because existing browser data could not be read safely. Download the recovery copy before making changes.",true);return false;}
  const serialized=JSON.stringify(next);
  try{localStorage.setItem(KEY,serialized);storageAvailable=true;return true;}
  catch(err){storageAvailable=false;setMessage("Save failed: browser storage is unavailable or full. Your previous saved data was not replaced. Export a backup and free browser storage before trying again.",true);return false;}
 }
 function load(){
- try{
-  const raw=localStorage.getItem(KEY);if(!raw)return;
+ let raw=null;try{
+  raw=localStorage.getItem(KEY);if(!raw)return;
   const parsed=JSON.parse(raw);
   if(parsed.schema==="goc001-backup-v1"){const migrated=upgradeLegacy(parsed);if(persist(migrated)){state=migrated;setMessage("Older local records were safely upgraded to the current format.");}else{state=migrated;setMessage("Older records were read, but the upgraded copy could not be saved. Export a backup before continuing.",true);}return;}
   state=validateData(parsed);
- }catch(err){storageAvailable=false;state=blank();setMessage("Saved browser data could not be validated or read. It has not been cleared. Do not reset site data. If you have a backup, use Recovery to inspect it.",true);}
+ }catch(err){storageAvailable=false;loadBlocked=true;recoveryRaw=raw;state=blank();if(recoveryRaw!==null)el("downloadUnreadable").classList.remove("hidden");setMessage("Saved browser data could not be validated or read. It has not been cleared, and saving is paused to prevent overwriting it. Download the recovery copy before continuing.",true);}
 }
 function save(label){
  const next={...state,activity:[{id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())+"-"+Math.random().toString(36).slice(2)),at:new Date().toISOString(),label},...state.activity].slice(0,30)};
@@ -121,7 +123,8 @@ document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",(
 document.getElementById("captureForm").addEventListener("submit",e=>{e.preventDefault();const next={...state,ideas:[{id:crypto.randomUUID?crypto.randomUUID():String(Date.now())+"-"+Math.random().toString(36).slice(2),title:el("ideaTitle").value.trim(),type:el("ideaType").value,url:el("ideaUrl").value.trim(),notes:el("ideaNotes").value.trim(),priority:el("ideaPriority").value,status:"Captured",createdAt:new Date().toISOString()},...state.ideas]};if(saveWithState(next,"Captured a new Skyhook item"))e.target.reset();});
 document.getElementById("projectForm").addEventListener("submit",e=>{e.preventDefault();const next={...state,projects:[{id:crypto.randomUUID?crypto.randomUUID():String(Date.now())+"-"+Math.random().toString(36).slice(2),name:el("projectName").value.trim(),code:el("projectId").value.trim(),status:el("projectStatus").value,createdAt:new Date().toISOString()},...state.projects]};if(saveWithState(next,"Added a project record"))e.target.reset();});
 function saveWithState(base,label){const next={...base,activity:[{id:crypto.randomUUID?crypto.randomUUID():String(Date.now())+"-"+Math.random().toString(36).slice(2),at:new Date().toISOString(),label},...base.activity].slice(0,30)};if(!persist(next))return false;state=next;render();setMessage("Saved in this browser only.");return true;}
-el("downloadUnreadable").addEventListener("click",()=>{if(recoveryRaw===null)return;const blob=new Blob([recoveryRaw],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="genesis-command-universe-unreadable-recovery-copy.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);loadBlocked=false;el("downloadUnreadable").disabled=true;setMessage("A copy of the unreadable saved data was prepared for recovery. Saving is now enabled; inspect or retain that file before proceeding.");});\nel("importFile").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{const preview=await previewImport(file);showPreview(preview);setMessage("Backup validated. Review the preview and choose merge or replace; no records have changed yet.");}catch(err){setMessage("Import rejected: "+err.message+" Current records were not changed.",true);closePreview();}});
+el("downloadUnreadable").addEventListener("click",()=>{if(recoveryRaw===null)return;const blob=new Blob([recoveryRaw],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="genesis-command-universe-unreadable-recovery-copy.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);loadBlocked=false;el("downloadUnreadable").disabled=true;setMessage("A copy of the unreadable saved data was prepared for recovery. Saving is now enabled; inspect or retain that file before proceeding.");});
+el("importFile").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{const preview=await previewImport(file);showPreview(preview);setMessage("Backup validated. Review the preview and choose merge or replace; no records have changed yet.");}catch(err){setMessage("Import rejected: "+err.message+" Current records were not changed.",true);closePreview();}});
 el("importMode").addEventListener("change",updateImportMode);
 el("downloadBeforeReplace").addEventListener("click",()=>{if(!pendingImport)return;downloadJson({format:"Genesis Command Universe Backup",version:BACKUP_VERSION,exportedAt:new Date().toISOString(),data:state},"genesis-command-universe-pre-import-safety-copy.json");replaceBackupReady=true;updateImportMode();setMessage("Current-data safety copy prepared. You may now confirm replacement, or cancel.");});
 el("confirmImport").addEventListener("click",commitImport);
