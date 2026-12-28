@@ -100,6 +100,11 @@
     const tx = db.transaction(["meta", "records", "revisions", "journal", "snapshots"], "readwrite");
     const metaStore = tx.objectStore("meta");
     const existing = await requestValue(metaStore.get("workspace"));
+    const existingCounts = await Promise.all(["records", "revisions", "journal", "snapshots"].map(name => requestValue(tx.objectStore(name).count())));
+    if (existing && existing.schemaVersion !== 1) throw new Error("Unsupported workspace metadata schema; recovery is required.");
+    if (!existing && existingCounts.some(count => count > 0)) {
+      throw new Error("Workspace metadata is missing while stored data remains; no automatic reset was performed.");
+    }
     if (!existing) {
       const timestamp = now();
       const workspaceId = id();
