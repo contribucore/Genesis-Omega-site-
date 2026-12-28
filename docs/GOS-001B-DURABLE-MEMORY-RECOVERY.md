@@ -198,7 +198,7 @@ Implemented on this branch (not yet independently verified):
 
 Not yet verified / not yet complete:
 
-- The latest GOS-001B CI run must pass on the exact final branch head. Run #55 passed structural smoke checks and 17 browser tests but failed two journal-order assertions: IndexedDB returns records in key order, not insertion order. The tests now sort journal events by revision; a fresh exact-head run is pending.
+- GitHub Actions run #57 passed the structural smoke check and all 19 browser tests on commit d539904dfaa6abe0525764e70c51bc5a4e4344cc. Subsequent hardening added full workspace validation, safe refusal when metadata or the canonical workspace record is missing, and additional atomic-batch/canonicalization tests. Those later changes still require a fresh passing CI run on the latest branch head.
 - Migration failure cases (malformed legacy workspace, unknown schema, blocked upgrade) need dedicated tests.
 - Backup validation still needs broader negative tests for duplicate IDs, missing revisions, broken journal references, oversized payloads, and empty workspaces.
 - Recovery snapshots and restored backup contents need additional independent drills.
