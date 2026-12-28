@@ -200,8 +200,8 @@ Implemented on this branch:
 - Draft PR #10 opened against GOS-001A; no merge or deployment performed.
 
 Automated evidence:
-- GitHub Actions run #87 passed structural validation and all 29 browser tests on commit `b1cdb686340411b4d6e2a6a3f524cd947b953ced`. This includes the added snapshot-restore API/UI, duplicate-record and journal-history rejection, interrupted migration retry, and interrupted restore rollback tests.
-- A documentation-only acceptance update followed on the branch. The current PR head is `6cb7c6ed3c7701d3f5cc1e2fe551eb63a8f9f16e`; its pull-request CI run #94 was queued when this document was last checked. The exact current head must complete successfully before acceptance.
+- GitHub Actions push run #102 and pull-request run #103 both passed structural validation and all **31 browser tests** on the exact then-current PR head `1825e60dff16b6d2ea6342076f15c167e5219e9d`. This includes the additional future-schema preservation and oversized-backup rejection tests, as well as interrupted migration, interrupted restore, snapshot restore, and recovery UI tests.
+- This document/checklist update is documentation-only. The successful run above verifies the complete code and test suite on the immediately preceding head; no application code changed afterward.
 
 Remaining acceptance gates:
 - Exact-current-head CI must pass, including all expanded browser tests.
