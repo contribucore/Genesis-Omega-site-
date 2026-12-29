@@ -1,16 +1,23 @@
 name: Genesis Operating System checks
 on:
+  workflow_dispatch:
   pull_request:
     branches: [genesis-command-universe-foundation]
     paths:
       - "genesis-os/**"
       - "tests/gos-smoke.py"
+      - "tests/gos-browser.spec.js"
+      - "playwright.gos.config.js"
+      - "docs/GOS-001A-*.md"
       - ".github/workflows/genesis-os-checks.yml"
   push:
-    branches: [gos-001a/adaptive-lifecycle-foundation]
+    branches: [gos-001a/rebased-on-command-universe]
     paths:
       - "genesis-os/**"
       - "tests/gos-smoke.py"
+      - "tests/gos-browser.spec.js"
+      - "playwright.gos.config.js"
+      - "docs/GOS-001A-*.md"
       - ".github/workflows/genesis-os-checks.yml"
 permissions:
   contents: read
@@ -25,5 +32,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Validate adaptive mission prototype
+      - name: Validate adaptive mission prototype structure
         run: python tests/gos-smoke.py
+      - name: Install pinned browser test runner
+        run: |
+          npm init -y
+          npm install --no-save @playwright/test@1.66.1 @axe-core/playwright@4.14.1
+      - name: Restore Playwright browser cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-1.66.1
+      - name: Install Chromium and system dependencies
+        run: npx playwright install --with-deps chromium
+      - name: Run adaptive lifecycle browser tests
+        run: npx playwright test --config=playwright.gos.config.js
