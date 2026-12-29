@@ -5,6 +5,27 @@ test.beforeEach(async ({ page }) => {
   await page.goto("index.html");
 });
 
+test("creates and restores a local recovery point through the interface", async ({ page }) => {
+  await expect(page.locator("#saveStatus")).toContainText("Saved locally");
+  await page.locator('[data-view="recovery"]').click();
+  await page.getByRole("button", { name: "Create recovery snapshot" }).click();
+  await expect(page.locator("#backupMessage")).toContainText("Recovery snapshot created");
+  await expect(page.locator("#snapshotSelect option")).toHaveCount(2);
+  const snapshotId = await page.locator("#snapshotSelect").inputValue();
+  expect(snapshotId).toBeTruthy();
+  await page.locator('[data-view="preferences"]').click();
+  await page.locator("#pace").selectOption("focused");
+  await page.getByRole("button", { name: "Save my preferences" }).click();
+  await expect(page.locator("#saveStatus")).toContainText("Saved locally");
+  await page.locator('[data-view="recovery"]').click();
+  await page.locator("#snapshotSelect").selectOption(snapshotId);
+  page.once("dialog", dialog => dialog.accept());
+  await page.getByRole("button", { name: "Restore selected snapshot" }).click();
+  await expect(page.locator("#backupMessage")).toContainText("Recovery point restored");
+  await page.locator('[data-view="preferences"]').click();
+  await expect(page.locator("#pace")).toHaveValue("steady");
+});
+
 test("creates a mission, adapts preferences, tracks tasks, and resumes after reload", async ({ page }) => {
   let promptIndex = 0;
   page.on("dialog", dialog => {
@@ -66,14 +87,14 @@ test("exports and validates a backup before restoring", async ({ page }) => {
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export backup" }).click();
   const download = await downloadPromise;
-  expect(download.suggestedFilename()).toContain("genesis-gos-001a-backup.json");
+  expect(download.suggestedFilename()).toBe("genesis-gos-backup.json");
 
   const state = await page.evaluate(() => new Promise((resolve, reject) => {
-    const req = indexedDB.open("GenesisGOS001A", 1);
+    const req = indexedDB.open("GenesisGOS001B", 1);
     req.onsuccess = () => {
       const db = req.result;
-      const get = db.transaction("workspace", "readonly").objectStore("workspace").get("gos001a_workspace_v1");
-      get.onsuccess = () => resolve(get.result);
+      const get = db.transaction("records", "readonly").objectStore("records").get("workspace:main");
+      get.onsuccess = () => { db.close(); resolve(get.result.content); };
       get.onerror = () => reject(get.error);
     };
     req.onerror = () => reject(req.error);
@@ -89,7 +110,7 @@ test("exports and validates a backup before restoring", async ({ page }) => {
     mimeType: "application/json",
     buffer: Buffer.from(JSON.stringify(backup))
   });
-  await expect(restorePage.locator("#backupMessage")).toContainText("restored");
+  await expect(restorePage.locator("#backupMessage")).toContainText("restore completed");
   await restorePage.getByRole("button", { name: "My Mission" }).click();
   await expect(restorePage.locator("#missionName")).toHaveText("Backup mission");
   await restoreContext.close();
@@ -168,6 +189,8 @@ test("restores the last durable workspace when a local write fails", async ({ pa
     } else dialog.accept();
   });
   await page.getByRole("button", { name: "Start a mission" }).click();
+  await expect(page.locator("#missionName")).toHaveText("Storage failure preservation mission");
+  await expect(page.locator('[data-status]').first()).toBeVisible();
   await page.evaluate(() => {
     const originalPut = IDBObjectStore.prototype.put;
     IDBObjectStore.prototype.put = function (...args) {
@@ -180,7 +203,7 @@ test("restores the last durable workspace when a local write fails", async ({ pa
     window.__failNextWorkspaceWrite = true;
   });
   await page.locator('[data-status]').first().selectOption("doing");
-  await expect(page.locator("#saveStatus")).toContainText("previous saved workspace restored");
+  await expect(page.locator("#saveStatus")).toContainText("prior durable revision retained");
   await expect(page.locator('[data-status]').first()).toHaveValue("ready");
   await expect(page.locator("#missionName")).toHaveText("Storage failure preservation mission");
   await page.reload();
@@ -239,14 +262,14 @@ test("degrades safely when browser storage is unavailable", async ({ browser }) 
   await context.close();
 });
 
-test("does not overwrite an unreadable saved workspace during startup", async ({ page }) => {
-  await expect(page.locator("#saveStatus")).toContainText("Saved on this device");
+test("does not overwrite an unreadable GOS-001B workspace during startup", async ({ page }) => {
+  await expect(page.locator("#saveStatus")).toContainText("Saved locally");
   await page.evaluate(() => new Promise((resolve, reject) => {
-    const req = indexedDB.open("GenesisGOS001A", 1);
+    const req = indexedDB.open("GenesisGOS001B", 1);
     req.onsuccess = () => {
       const db = req.result;
-      const tx = db.transaction("workspace", "readwrite");
-      tx.objectStore("workspace").put({ schema: "unexpected.corrupt.schema" }, "gos001a_workspace_v1");
+      const tx = db.transaction("records", "readwrite");
+      tx.objectStore("records").put({ id: "workspace:main", recordType: "workspace", revision: 1, content: { schema: "unexpected.corrupt.schema" } }, "workspace:main");
       tx.oncomplete = () => { db.close(); resolve(); };
       tx.onerror = () => reject(tx.error);
     };
@@ -255,16 +278,76 @@ test("does not overwrite an unreadable saved workspace during startup", async ({
   await page.reload();
   await expect(page.locator("#saveStatus")).toContainText("Local storage unavailable");
   const saved = await page.evaluate(() => new Promise((resolve, reject) => {
-    const req = indexedDB.open("GenesisGOS001A", 1);
+    const req = indexedDB.open("GenesisGOS001B", 1);
     req.onsuccess = () => {
       const db = req.result;
-      const get = db.transaction("workspace", "readonly").objectStore("workspace").get("gos001a_workspace_v1");
+      const get = db.transaction("records", "readonly").objectStore("records").get("workspace:main");
       get.onsuccess = () => { db.close(); resolve(get.result); };
       get.onerror = () => reject(get.error);
     };
     req.onerror = () => reject(req.error);
   }));
-  expect(saved.schema).toBe("unexpected.corrupt.schema");
+  expect(saved.content.schema).toBe("unexpected.corrupt.schema");
+});
+
+test("does not initialize over existing records when workspace metadata is missing", async ({ page }) => {
+  await expect(page.locator("#saveStatus")).toContainText("Saved locally");
+  await page.evaluate(() => new Promise((resolve, reject) => {
+    const request = indexedDB.open("GenesisGOS001B", 1);
+    request.onsuccess = () => {
+      const db = request.result;
+      const tx = db.transaction("meta", "readwrite");
+      tx.objectStore("meta").delete("workspace");
+      tx.oncomplete = () => { db.close(); resolve(); };
+      tx.onerror = () => reject(tx.error);
+    };
+    request.onerror = () => reject(request.error);
+  }));
+  await page.reload();
+  await expect(page.locator("#saveStatus")).toContainText("Local storage unavailable");
+  const record = await page.evaluate(() => new Promise((resolve, reject) => {
+    const request = indexedDB.open("GenesisGOS001B", 1);
+    request.onsuccess = () => {
+      const db = request.result;
+      const get = db.transaction("records", "readonly").objectStore("records").get("workspace:main");
+      get.onsuccess = () => { db.close(); resolve(get.result); };
+      get.onerror = () => reject(get.error);
+    };
+    request.onerror = () => reject(request.error);
+  }));
+  expect(record).toBeTruthy();
+  expect(record.content.schema).toBe("gos001a.v1");
+});
+
+test("does not recreate a missing workspace record over existing history", async ({ page }) => {
+  await expect(page.locator("#saveStatus")).toContainText("Saved locally");
+  await page.evaluate(() => new Promise((resolve, reject) => {
+    const request = indexedDB.open("GenesisGOS001B", 1);
+    request.onsuccess = () => {
+      const db = request.result;
+      const tx = db.transaction("records", "readwrite");
+      tx.objectStore("records").delete("workspace:main");
+      tx.oncomplete = () => { db.close(); resolve(); };
+      tx.onerror = () => reject(tx.error);
+    };
+    request.onerror = () => reject(request.error);
+  }));
+  await page.reload();
+  await expect(page.locator("#saveStatus")).toContainText("Local storage unavailable");
+  const state = await page.evaluate(() => new Promise((resolve, reject) => {
+    const request = indexedDB.open("GenesisGOS001B", 1);
+    request.onsuccess = () => {
+      const db = request.result;
+      const tx = db.transaction(["records", "revisions"], "readonly");
+      const recordRequest = tx.objectStore("records").get("workspace:main");
+      const revisionRequest = tx.objectStore("revisions").count();
+      tx.oncomplete = () => { db.close(); resolve({ record: recordRequest.result, revisions: revisionRequest.result }); };
+      tx.onerror = () => reject(tx.error);
+    };
+    request.onerror = () => reject(request.error);
+  }));
+  expect(state.record).toBeUndefined();
+  expect(state.revisions).toBeGreaterThan(0);
 });
 
 test("restores the last durable workspace when a write transaction is interrupted", async ({ page }) => {
@@ -276,6 +359,8 @@ test("restores the last durable workspace when a write transaction is interrupte
     } else dialog.accept();
   });
   await page.getByRole("button", { name: "Start a mission" }).click();
+  await expect(page.locator("#missionName")).toHaveText("Interrupted transaction mission");
+  await expect(page.locator('[data-status]').first()).toBeVisible();
   await page.evaluate(() => {
     const originalPut = IDBObjectStore.prototype.put;
     IDBObjectStore.prototype.put = function (...args) {
@@ -291,7 +376,7 @@ test("restores the last durable workspace when a write transaction is interrupte
     window.__abortNextWorkspaceWrite = true;
   });
   await page.locator('[data-status]').first().selectOption("doing");
-  await expect(page.locator("#saveStatus")).toContainText("previous saved workspace restored");
+  await expect(page.locator("#saveStatus")).toContainText("prior durable revision retained");
   await expect(page.locator('[data-status]').first()).toHaveValue("ready");
   await page.reload();
   await expect(page.locator("#missionName")).toHaveText("Interrupted transaction mission");
