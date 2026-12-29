@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07191e">
+<title>Genesis Coordination Workbench — Local Prototype</title>
+<style>
+:root{color-scheme:dark;--bg:#07191e;--panel:#0d2930;--panel2:#12343b;--ink:#e9f5f3;--muted:#b5cbc7;--accent:#55d6c2;--line:#285057;--warn:#f0c674;--danger:#ff9d9d}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#07191e,#102c32);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}a{color:var(--accent)}button,input,select,textarea{font:inherit}button{cursor:pointer;background:var(--accent);color:#062126;border:0;border-radius:9px;padding:10px 14px;font-weight:750}button.secondary{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}button.danger{background:#47272a;color:#ffe4e4;border:1px solid #895255}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid white;outline-offset:3px}.wrap{max-width:1100px;margin:auto;padding:22px 16px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:15px}.brand{color:var(--accent);font-weight:900;letter-spacing:.1em}.muted,.small{color:var(--muted)}.small{font-size:.88rem}.eyebrow{color:var(--accent);font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}h1{font-size:clamp(2rem,5vw,3.3rem);line-height:1.05;margin:.25em 0}h2{font-size:1.2rem;margin:0 0 12px}.hero{padding:30px 0 18px}.notice{border:1px solid #806a37;background:#332b18;color:#ffedc4;border-radius:12px;padding:13px;margin:16px 0}.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;margin:16px 0}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}.s5{grid-column:span 5}.s7{grid-column:span 7}.s12{grid-column:span 12}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{font-size:1.8rem;color:var(--accent);font-weight:850}.field{display:grid;gap:5px;margin:10px 0;color:var(--muted);font-size:.92rem}input,select,textarea{width:100%;background:#06191d;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:10px}textarea{min-height:105px;resize:vertical}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.list{display:grid;gap:9px}.entry{background:#092127;border:1px solid var(--line);border-radius:10px;padding:11px}.entry strong{display:block}.tag{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:2px 8px;font-size:.76rem;color:var(--muted);margin:3px 5px 3px 0}.empty{border:1px dashed var(--line);border-radius:10px;padding:15px;color:var(--muted)}.steps{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.step{padding:6px 9px;border:1px solid var(--line);border-radius:99px;color:var(--muted);font-size:.82rem}.step.active{border-color:var(--accent);color:var(--accent)}.hidden{display:none!important}.foot{border-top:1px solid var(--line);padding-top:16px;margin-top:26px;color:var(--muted);font-size:.88rem}@media(max-width:720px){.s5,.s7{grid-column:span 12}.stats{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body><div class="wrap">
+<header class="top"><div><div class="brand">GENESIS OMEGA</div><div class="small">Intelligence Coordination Workbench · prototype</div></div><div class="actions"><button class="secondary" id="exportBtn" type="button">Export records</button><label class="small">Import records <input id="importFile" type="file" accept="application/json"></label></div></header>
+<main>
+<section class="hero"><div class="eyebrow">First executable vertical slice</div><h1>Coordinate work.<br>Keep the evidence.</h1><p class="muted">Create a task, prepare a controlled AI handoff, collect independent responses, compare them, record a human decision, and preserve the work.</p></section>
+<div class="notice"><strong>Local prototype only.</strong> Records stay in this browser on this device. This version does not connect to AI providers, sync to a server, authenticate users, or encrypt local data. Do not enter private, confidential, health, financial-account, or secret information. Export backups regularly. Provider responses must be copied in manually.</div>
+<section class="grid">
+<div class="card s12"><div class="stats"><div><div class="small">Work items</div><div class="stat" id="countTasks">0</div></div><div><div class="small">Awaiting review</div><div class="stat" id="countReview">0</div></div><div><div class="small">Decisions recorded</div><div class="stat" id="countDecisions">0</div></div></div></div>
+<div class="card s5"><h2>1 · Define the task</h2><form id="taskForm">
+<label class="field">What are we trying to accomplish?<input id="goal" maxlength="240" required placeholder="Describe the outcome"></label>
+<label class="field">Domain<select id="domain"><option>Technology / Engineering</option><option>Research / Science</option><option>Finance / Economics</option><option>Sports</option><option>Energy / Environment</option><option>Business / Community</option><option>Other</option></select></label>
+<label class="field">Constraints and real-world context<textarea id="constraints" maxlength="3000" placeholder="Budget, devices, timeline, accessibility, known limits…"></textarea></label>
+<label class="field">What would count as success?<textarea id="success" maxlength="1500" placeholder="Evidence or result needed to consider this complete"></textarea></label>
+<button type="submit">Create coordination task</button></form></div>
+<div class="card s7"><h2>2 · Active work</h2><div id="taskList" class="list"><div class="empty">No tasks yet. Create one to begin.</div></div></div>
+<div class="card s12 hidden" id="workspace">
+<h2 id="workTitle">Task workspace</h2><div class="steps"><span class="step active">Task</span><span class="step">Handoff</span><span class="step">Responses</span><span class="step">Comparison</span><span class="step">Decision</span></div>
+<div class="grid">
+<div class="card s5"><h2>Prepare independent review</h2><p class="small">Copy this prompt into another AI provider yourself. Send only information you are comfortable sharing with that provider.</p><label class="field">Review role<select id="reviewRole"><option>Independent critical reviewer</option><option>Technical specialist</option><option>Mathematics and statistics reviewer</option><option>Security and privacy reviewer</option><option>Practical common-sense reviewer</option></select></label><label class="field">Review focus<select id="reviewFocus"><option>Challenge claims, assumptions and evidence</option><option>Find simpler and lower-cost options</option><option>Check calculations and alternative models</option><option>Find risks, edge cases and failure modes</option><option>Assess feasibility and human impact</option></select></label><button id="buildPrompt" type="button">Build handoff prompt</button><label class="field">Generated handoff<textarea id="handoff" readonly></textarea></label><button class="secondary" id="copyPrompt" type="button">Copy handoff</button></div>
+<div class="card s7"><h2>Collect independent responses</h2><form id="responseForm">
+<label class="field">Provider / reviewer label<input id="provider" maxlength="80" required placeholder="Example: Reviewer 2"></label>
+<label class="field">Model or method (optional)<input id="model" maxlength="120" placeholder="Model name, version, or human reviewer"></label>
+<label class="field">Response<textarea id="responseText" maxlength="12000" required placeholder="Paste the independent review here"></textarea></label>
+<button type="submit">Save response</button></form><h2 style="margin-top:18px">Saved responses</h2><div id="responseList" class="list"><div class="empty">No responses collected yet.</div></div></div>
+<div class="card s12"><h2>3 · Compare and challenge</h2><p class="small">This comparison worksheet does not automatically decide which reviewer is correct. Check the underlying sources and tests.</p><label class="field">Points of agreement<textarea id="agreement" maxlength="3000"></textarea></label><label class="field">Disagreements and competing explanations<textarea id="disagreement" maxlength="3000"></textarea></label><label class="field">Unsupported claims, missing evidence, or assumptions<textarea id="gaps" maxlength="3000"></textarea></label><label class="field">Practical risks and common-sense checks<textarea id="practical" maxlength="3000"></textarea></label><label class="field">Next test that could prove the current idea wrong<textarea id="falsification" maxlength="2000"></textarea></label><button id="saveComparison" type="button">Save comparison</button></div>
+<div class="card s12"><h2>4 · Human decision and next step</h2><label class="field">Decision<select id="decisionType"><option>Needs more evidence</option><option>Proceed to a limited test</option><option>Revise the approach</option><option>Pause / blocked</option><option>Reject this approach</option></select></label><label class="field">Reason and evidence<textarea id="decisionReason" maxlength="3000"></textarea></label><label class="field">Next action<textarea id="nextAction" maxlength="1200"></textarea></label><button id="saveDecision" type="button">Record decision</button><button class="danger" id="closeTask" type="button">Archive task</button></div>
+</div></section>
+</main>
+<footer class="foot">Genesis prototype · status: local browser implementation only · no connected AI, cloud sync, encryption, or production security. A working UI is not proof of a secure or complete coordination service.</footer>
+</div>
+<script>
+(()=> {
+"use strict";
+const KEY="genesis_coordination_workbench_v1";
+const $=id=>document.getElementById(id);
+const now=()=>new Date().toISOString();
+const id=()=> "task_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,8);
+const blank=()=>({schemaVersion:1,tasks:[],activeTaskId:null});
+let state=load();
+function load(){try{const raw=localStorage.getItem(KEY);if(!raw)return blank();const x=JSON.parse(raw);if(x&&x.schemaVersion===1&&Array.isArray(x.tasks))return x;}catch(e){}return blank();}
+function persist(){localStorage.setItem(KEY,JSON.stringify(state));render();}
+function active(){return state.tasks.find(t=>t.id===state.activeTaskId)||null;}
+function safe(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function render(){
+$("countTasks").textContent=state.tasks.length;
+$("countReview").textContent=state.tasks.filter(t=>!t.archived&&!t.decision).length;
+$("countDecisions").textContent=state.tasks.filter(t=>!!t.decision).length;
+$("taskList").innerHTML=state.tasks.length?state.tasks.slice().reverse().map(t=>'<div class="entry"><strong>'+safe(t.goal)+'</strong><span class="tag">'+safe(t.domain)+'</span><span class="tag">'+(t.archived?"Archived":t.decision?"Decision recorded":"In progress")+'</span><div class="small">'+new Date(t.createdAt).toLocaleString()+'</div><div class="actions"><button class="secondary" data-open="'+safe(t.id)+'" type="button">Open workspace</button></div></div>').join(""):'<div class="empty">No tasks yet. Create one to begin.</div>';
+$("taskList").querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>openTask(b.dataset.open)));
+const t=active();$("workspace").classList.toggle("hidden",!t);
+if(t){$("workTitle").textContent=t.goal;$("responseList").innerHTML=t.responses.length?t.responses.map((r,i)=>'<div class="entry"><strong>'+safe(r.provider)+'</strong><span class="tag">'+safe(r.model||"Model not specified")+'</span><div class="small">'+new Date(r.createdAt).toLocaleString()+'</div><p>'+safe(r.text.slice(0,650))+(r.text.length>650?"…":"")+'</p></div>').join(""):'<div class="empty">No responses collected yet.</div>';
+$("agreement").value=t.comparison?.agreement||"";$("disagreement").value=t.comparison?.disagreement||"";$("gaps").value=t.comparison?.gaps||"";$("practical").value=t.comparison?.practical||"";$("falsification").value=t.comparison?.falsification||"";
+$("decisionType").value=t.decision?.type||"Needs more evidence";$("decisionReason").value=t.decision?.reason||"";$("nextAction").value=t.decision?.nextAction||"";}
+}
+function openTask(taskId){state.activeTaskId=taskId;render();}
+$("taskForm").addEventListener("submit",e=>{e.preventDefault();const t={id:id(),goal:$("goal").value.trim(),domain:$("domain").value,constraints:$("constraints").value.trim(),success:$("success").value.trim(),createdAt:now(),responses:[],comparison:null,decision:null,archived:false};state.tasks.push(t);state.activeTaskId=t.id;e.target.reset();persist();});
+$("buildPrompt").addEventListener("click",()=>{const t=active();if(!t)return;const prompt=[
+"You are acting as an independent "+$("reviewRole").value+".",
+"Review focus: "+$("reviewFocus").value+".",
+"Do not assume the proposal is correct. Identify unsupported claims, missing evidence, hidden assumptions, alternative explanations, risks, and a practical test that could disprove it.",
+"Distinguish verified facts, estimates, hypotheses, and opinions. Cite sources for external factual claims. State uncertainty and what you cannot verify.",
+"Task: "+t.goal,"Domain: "+t.domain,"Constraints/context: "+(t.constraints||"Not supplied"),"Success criteria: "+(t.success||"Not supplied"),
+"Return: (1) your independent assessment, (2) strongest evidence, (3) weaknesses/disagreements, (4) calculations or methods checked, (5) practical risks, (6) cheapest useful next test, (7) what would change your conclusion."
+].join("\n\n");$("handoff").value=prompt;});
+$("copyPrompt").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("handoff").value);$("copyPrompt").textContent="Copied";setTimeout(()=>$("copyPrompt").textContent="Copy handoff",1600);}catch(e){$("handoff").focus();$("handoff").select();}});
+$("responseForm").addEventListener("submit",e=>{e.preventDefault();const t=active();if(!t)return;t.responses.push({provider:$("provider").value.trim(),model:$("model").value.trim(),text:$("responseText").value.trim(),createdAt:now()});e.target.reset();persist();});
+$("saveComparison").addEventListener("click",()=>{const t=active();if(!t)return;t.comparison={agreement:$("agreement").value.trim(),disagreement:$("disagreement").value.trim(),gaps:$("gaps").value.trim(),practical:$("practical").value.trim(),falsification:$("falsification").value.trim(),updatedAt:now()};persist();});
+$("saveDecision").addEventListener("click",()=>{const t=active();if(!t)return;t.decision={type:$("decisionType").value,reason:$("decisionReason").value.trim(),nextAction:$("nextAction").value.trim(),recordedAt:now()};persist();});
+$("closeTask").addEventListener("click",()=>{const t=active();if(!t)return;if(!confirm("Archive this task? Its record remains in this browser and in exports."))return;t.archived=true;state.activeTaskId=null;persist();});
+$("exportBtn").addEventListener("click",()=>{const blob=new Blob([JSON.stringify({...state,exportedAt:now()},null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="genesis-coordination-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();URL.revokeObjectURL(a.href);});
+$("importFile").addEventListener("change",async e=>{const f=e.target.files?.[0];if(!f)return;if(f.size>5*1024*1024){alert("Backup is too large (5 MB limit).");return;}try{const x=JSON.parse(await f.text());if(x.schemaVersion!==1||!Array.isArray(x.tasks)||x.tasks.length>500)throw Error("Unsupported backup format");if(!confirm("Import will add these records to the current local workspace. Continue?"))return;const existing=new Set(state.tasks.map(t=>t.id));for(const t of x.tasks){if(!t||typeof t.id!=="string"||typeof t.goal!=="string"||!Array.isArray(t.responses))throw Error("Invalid task record");if(existing.has(t.id))t.id=id();state.tasks.push(t);}persist();alert("Backup records imported. Export a fresh backup after reviewing.");}catch(err){alert("Could not import backup: "+err.message);}e.target.value="";});
+render();
+})();
+</script>
+</body></html>
