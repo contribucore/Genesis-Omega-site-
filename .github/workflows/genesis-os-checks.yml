@@ -2,22 +2,25 @@ name: Genesis Operating System checks
 on:
   workflow_dispatch:
   pull_request:
-    branches: [genesis-command-universe-foundation]
+    branches: [genesis-command-universe-foundation, gos-001a/rebased-on-command-universe]
     paths:
       - "genesis-os/**"
       - "tests/gos-smoke.py"
       - "tests/gos-browser.spec.js"
+      - "tests/gos-001b-storage.spec.js"
       - "playwright.gos.config.js"
       - "docs/GOS-001A-*.md"
+      - "docs/GOS-001B-*.md"
       - ".github/workflows/genesis-os-checks.yml"
   push:
-    branches: [gos-001a/rebased-on-command-universe]
+    branches: [gos-001a/rebased-on-command-universe, gos-001b/rebased-on-gos-001a-v2]
     paths:
       - "genesis-os/**"
       - "tests/gos-smoke.py"
       - "tests/gos-browser.spec.js"
+      - "tests/gos-001b-storage.spec.js"
       - "playwright.gos.config.js"
-      - "docs/GOS-001A-*.md"
+      - "docs/GOS-001B-*.md"
       - ".github/workflows/genesis-os-checks.yml"
 permissions:
   contents: read
