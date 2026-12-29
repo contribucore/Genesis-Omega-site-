@@ -233,16 +233,17 @@ Run these workstreams in parallel where they do not depend on unfinished identit
 
 ## 11. Current truthful status at decision time
 
-- Public static site: deployed, but full route/browser/accessibility verification remains open.
-- GOS-001A: substantial local prototype and 12 browser tests; a successful CI run exists on commit `74a19aa35bc0c60f9873e76bbb94b858c1bac7c0`. The PR head recorded during this audit is `fc2c9fba31672be8a54ded920d2791b2d03615cf`, a later documentation-only change; a subsequent workflow path-filter correction was committed as `b182d484dc3c85907f32709210046b1e38ae40df`. The connector did not yet report a CI run for that correction. PR #9 is reported as not mergeable, so resolve its base-branch conflict before merge review.
-- GOS-001B: PR #10 records 31 passing browser tests on its stated head. It remains a draft dependency; manual iPhone Safari, Chromebook, assistive-technology, repeat-offline, and real quota tests remain open.
+- Public static site: deployed; full route/browser/accessibility verification remains open.
+- GOS-001A: conflict-free draft candidate [PR #13](https://github.com/contribucore/Genesis-Omega-site-/pull/13), based on the current Command Universe foundation. Final tested head `0864876b63abb3e4e5a561a6bb1a59b1b1492616` passed structural validation and all **12 Playwright tests** in both push run [#52430974074](https://github.com/contribucore/Genesis-Omega-site-/actions/runs/52430974074) and pull-request run [#52430976672](https://github.com/contribucore/Genesis-Omega-site-/actions/runs/52430976672). The earlier failing unreadable-workspace test was a race with initial IndexedDB seeding; the application now reports successful durable startup and the test waits for that state. Original PR #9 is preserved as a superseded draft because its workflow file conflicts with the target branch.
+- GOS-001B: updated conflict-free draft candidate [PR #15](https://github.com/contribucore/Genesis-Omega-site-/pull/15), layered on PR #13. Final tested head `efda3506b9f2841a5b4d08c1b7eb83ce320e4cc3` passed structural validation and all **31 Playwright tests** in push run [#52431088997](https://github.com/contribucore/Genesis-Omega-site-/actions/runs/52431088997) and pull-request run [#52431112719](https://github.com/contribucore/Genesis-Omega-site-/actions/runs/52431112719). Original PR #10 and first rebase PR #14 are preserved as superseded drafts. Manual iPhone Safari, Chromebook, assistive-technology, repeat-offline, real storage-quota, and second-device restore tests remain open.
 - GICL: PR #11 describes a local manual-handoff workbench and design; live provider connection and its test gates remain incomplete.
 - Private Core / Taskmaster: PR #2 is a draft proposal; no live private backend is assumed.
+- Founder Desk: accelerator execution plan is proposed in PR #12; the product workflow is not yet implemented or customer-validated.
 - Customer demand: not yet validated.
 - Revenue: no customer revenue is evidenced by this plan.
 - Accelerator acceptance: not achieved or guaranteed.
 
-Re-check branch heads, PR states, and CI before relying on these snapshots.
+The automated runs above are Chromium CI results, not manual device validation, a security certification, or production-readiness evidence. Re-check branch heads, PR states, and CI before relying on these snapshots.
 
 ## 12. Executive conclusion
 
