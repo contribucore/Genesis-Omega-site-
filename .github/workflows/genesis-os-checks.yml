@@ -8,6 +8,7 @@ on:
       - "tests/gos-smoke.py"
       - "tests/gos-browser.spec.js"
       - "playwright.gos.config.js"
+      - "docs/GOS-001A-*.md"
       - ".github/workflows/genesis-os-checks.yml"
   push:
     branches: [gos-001a/adaptive-lifecycle-foundation]
@@ -16,6 +17,7 @@ on:
       - "tests/gos-smoke.py"
       - "tests/gos-browser.spec.js"
       - "playwright.gos.config.js"
+      - "docs/GOS-001A-*.md"
       - ".github/workflows/genesis-os-checks.yml"
 permissions:
   contents: read
