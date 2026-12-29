@@ -240,6 +240,7 @@ test("degrades safely when browser storage is unavailable", async ({ browser }) 
 });
 
 test("does not overwrite an unreadable saved workspace during startup", async ({ page }) => {
+  await expect(page.locator("#saveStatus")).toContainText("Saved on this device");
   await page.evaluate(() => new Promise((resolve, reject) => {
     const req = indexedDB.open("GenesisGOS001A", 1);
     req.onsuccess = () => {
