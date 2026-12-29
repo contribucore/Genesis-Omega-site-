@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+"""Dependency-free structural and syntax checks for GOS-001A."""
+from html.parser import HTMLParser
+from pathlib import Path
+import json
+import re
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+APP = ROOT / "genesis-os" / "index.html"
+SW = ROOT / "genesis-os" / "sw.js"
+BROWSER_TEST = ROOT / "tests" / "gos-browser.spec.js"
+MANIFEST = ROOT / "genesis-os" / "manifest.webmanifest"
+html = APP.read_text(encoding="utf-8")
+sw = SW.read_text(encoding="utf-8")
+browser_tests = BROWSER_TEST.read_text(encoding="utf-8")
+manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+
+class Audit(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.ids, self.labels, self.scripts, self.links = [], 0, [], []
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if a.get("id"): self.ids.append(a["id"])
+        if tag == "label": self.labels += 1
+        if tag == "script" and a.get("src"): self.scripts.append(a["src"])
+        if tag == "a" and a.get("href"): self.links.append(a["href"])
+
+p = Audit()
+p.feed(html)
+p.close()
+assert len(p.ids) == len(set(p.ids)), "Duplicate HTML id"
+assert p.labels >= 8, "Expected visible form labels are missing"
+assert not p.scripts, "Remote script dependency is not allowed in the local prototype"
+assert "indexedDB.open" in html, "IndexedDB persistence is missing"
+assert "navigator.serviceWorker.register" in html, "Service worker registration is missing"
+assert "Idea Inbox" in html and "Resume card" in html, "Core workflow views are missing"
+assert "guided" in html and "independent" in html and "adaptive" in html, "Adaptive guidance modes are missing"
+assert "gentle" in html and "focused" in html and "flexible" in html, "Adaptive pace modes are missing"
+assert "simple" in html and "standard" in html and "advanced" in html, "Interface modes are missing"
+assert "Replace this local prototype workspace" in html, "Import replacement confirmation is missing"
+assert "durableSnapshot" in html, "Last-known-good workspace recovery is missing"
+for marker in ["Synthetic storage quota failure", "runs automated accessibility checks", "narrow mobile viewport", "keyboard users can reach", "browser storage is unavailable", "unreadable saved workspace", "write transaction is interrupted"]:
+    assert marker in browser_tests, f"Expected browser acceptance test is missing: {marker}"
+assert "../genesis-command-universe/" in p.links, "Command Universe return link is missing"
+assert manifest["start_url"] == "./index.html" and manifest["display"] == "standalone", "PWA manifest is incomplete"
+assert 'caches.open(CACHE)' in sw and 'caches.match(req)' in sw, "Offline cache behavior is missing"
+assert 'k.startsWith("gos001a-")' in sw, "Service worker must only clean up its own cache namespace"
+
+scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.S)
+assert len(scripts) == 1, "Expected one application script"
+for source, suffix in [(scripts[0], ".js"), (sw, ".js"), (browser_tests, ".js")]:
+    with tempfile.NamedTemporaryFile("w", suffix=suffix, encoding="utf-8") as f:
+        f.write(source); f.flush()
+        subprocess.run(["node", "--check", f.name], check=True)
+
+print("PASS: GOS-001A structure, adaptive modes, durable recovery, browser acceptance coverage, IndexedDB, offline shell, backup confirmation, PWA manifest, and JavaScript syntax.")
